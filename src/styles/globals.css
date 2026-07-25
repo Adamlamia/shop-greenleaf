@@ -1,0 +1,23 @@
+/* CORE — do not edit in forks. */
+/* Global stylesheet. Theme values arrive as CSS variables on <html>:     */
+/* color/radius/spacing are injected inline by the root layout            */
+/* (src/lib/config/theme.ts); the font variable is defined by the         */
+/* next/font class from src/lib/config/fonts.ts (or an inline fallback).  */
+/* Every brand value flows from store.config.ts — none is declared here.  */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theming contract — variable names must match src/lib/config/theme.ts,
+ * src/lib/config/fonts.ts, and tailwind.config.ts exactly:
+ *   --color-primary              brand primary color
+ *   --color-primary-foreground   contrast color on primary surfaces
+ *   --radius-brand               brand border radius
+ *   --font-brand                 brand font family (next/font pipeline)
+ *   --spacing-brand              brand spacing/rhythm unit
+ */
+
+body {
+  font-family: var(--font-brand, system-ui), system-ui, sans-serif;
+}

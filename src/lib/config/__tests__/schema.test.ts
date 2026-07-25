@@ -1,0 +1,208 @@
+// CORE — do not edit in forks.
+// Unit tests for the store.config.ts Zod contract (M2 test round).
+// Each namespace sub-schema is tested independently (mirrors the schema's
+// composability design), plus the composed schema's no-silent-defaults
+// guarantee: nothing is ever auto-filled behind a fork's back.
+import { describe, expect, it } from "vitest";
+
+import {
+  featuresSchema,
+  identitySchema,
+  paymentSchema,
+  showcaseSchema,
+  storeConfigSchema,
+  supportSchema,
+  themeSchema,
+} from "../schema";
+
+/* Valid fixture — mirrors the sample shop shape; contains no secrets. */
+const validConfig = {
+  identity: {
+    name: "Test Shop",
+    description: "A test shop.",
+    locale: "en-MY",
+    currency: "MYR",
+  },
+  theme: {
+    primary: "#7c3aed",
+    primaryForeground: "#ffffff",
+    radius: "0.5rem",
+    font: "Inter",
+    spacing: "1.5rem",
+  },
+  payment: { provider: "billplz" as const },
+  support: { chatdaddy: { enabled: false } },
+  features: { cart: false, reviews: false, wishlist: false, inquiryForm: true },
+  showcase: {
+    catalogRouteLabel: "services",
+    featuredCount: 3,
+    landingContentFile: "landing.json",
+  },
+};
+
+describe("identitySchema", () => {
+  it("accepts a valid identity", () => {
+    expect(identitySchema.safeParse(validConfig.identity).success).toBe(true);
+  });
+
+  it.each(["RINGGIT", "my", ""])('rejects non-ISO currency "%s"', (currency) => {
+    const result = identitySchema.safeParse({ ...validConfig.identity, currency });
+    expect(result.success).toBe(false);
+  });
+
+  it("names identity.currency in the ISO error message", () => {
+    const result = identitySchema.safeParse({ ...validConfig.identity, currency: "RINGGIT" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toContain("identity.currency");
+      expect(result.error.issues[0]?.message).toContain("3-letter ISO");
+    }
+  });
+
+  it("rejects an empty name", () => {
+    expect(identitySchema.safeParse({ ...validConfig.identity, name: "" }).success).toBe(false);
+  });
+});
+
+describe("themeSchema", () => {
+  it("accepts a valid theme", () => {
+    expect(themeSchema.safeParse(validConfig.theme).success).toBe(true);
+  });
+
+  it("accepts 3-digit hex shorthand", () => {
+    expect(themeSchema.safeParse({ ...validConfig.theme, primary: "#fff" }).success).toBe(true);
+  });
+
+  it.each(["7c3aed", "#7c3ae", "rgb(1,2,3)", "purple", ""])(
+    'rejects non-hex primary "%s"',
+    (primary) => {
+      expect(themeSchema.safeParse({ ...validConfig.theme, primary }).success).toBe(false);
+    },
+  );
+
+  it("requires the M2 contrast token (primaryForeground)", () => {
+    const { primaryForeground: _omitted, ...rest } = validConfig.theme;
+    expect(themeSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it("requires the M2 spacing token", () => {
+    const { spacing: _omitted, ...rest } = validConfig.theme;
+    expect(themeSchema.safeParse(rest).success).toBe(false);
+  });
+});
+
+describe("paymentSchema (discriminated union)", () => {
+  it("accepts each known provider", () => {
+    expect(paymentSchema.safeParse({ provider: "billplz" }).success).toBe(true);
+    expect(paymentSchema.safeParse({ provider: "hitpay" }).success).toBe(true);
+  });
+
+  it("rejects an unknown provider with a discriminator error on 'provider'", () => {
+    const result = paymentSchema.safeParse({ provider: "stripe" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.code).toBe("invalid_union_discriminator");
+      expect(result.error.issues[0]?.path).toEqual(["provider"]);
+    }
+  });
+
+  it("rejects a missing provider (no default branch is ever chosen)", () => {
+    const result = paymentSchema.safeParse({});
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(["provider"]);
+    }
+  });
+
+  // Provider-specific required fields land in M3 (adapter finalization);
+  // today's provider fields are optional stubs, so the closest guard is
+  // wrong-typed provider fields being rejected rather than coerced.
+  it("rejects wrong-typed provider-specific fields", () => {
+    expect(paymentSchema.safeParse({ provider: "billplz", collectionId: 42 }).success).toBe(false);
+    expect(
+      paymentSchema.safeParse({ provider: "hitpay", paymentMethods: "fpx" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("supportSchema / featuresSchema", () => {
+  it("accepts valid support and features blocks", () => {
+    expect(supportSchema.safeParse(validConfig.support).success).toBe(true);
+    expect(featuresSchema.safeParse(validConfig.features).success).toBe(true);
+  });
+
+  it("rejects a missing chatdaddy.enabled flag (no implicit off)", () => {
+    expect(supportSchema.safeParse({ chatdaddy: {} }).success).toBe(false);
+  });
+
+  it("rejects truthy non-boolean feature flags (no coercion)", () => {
+    expect(
+      featuresSchema.safeParse({ ...validConfig.features, cart: "yes" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("showcaseSchema", () => {
+  it("accepts a valid showcase block", () => {
+    expect(showcaseSchema.safeParse(validConfig.showcase).success).toBe(true);
+  });
+
+  it.each(["our products", "products/list", "Products", ""])(
+    'rejects non-slug catalogRouteLabel "%s"',
+    (catalogRouteLabel) => {
+      expect(
+        showcaseSchema.safeParse({ ...validConfig.showcase, catalogRouteLabel }).success,
+      ).toBe(false);
+    },
+  );
+
+  it.each(["products", "services", "menu-items"])(
+    'accepts slug catalogRouteLabel "%s"',
+    (catalogRouteLabel) => {
+      expect(
+        showcaseSchema.safeParse({ ...validConfig.showcase, catalogRouteLabel }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each([
+    [0, false],
+    [1, true],
+    [12, true],
+    [13, false],
+  ])("featuredCount boundary: %i → valid=%s", (featuredCount, valid) => {
+    expect(
+      showcaseSchema.safeParse({ ...validConfig.showcase, featuredCount }).success,
+    ).toBe(valid);
+  });
+
+  it("rejects a fractional featuredCount", () => {
+    expect(
+      showcaseSchema.safeParse({ ...validConfig.showcase, featuredCount: 2.5 }).success,
+    ).toBe(false);
+  });
+});
+
+describe("storeConfigSchema — no silent defaults", () => {
+  it("parse of {} fails: every namespace is required, nothing auto-fills", () => {
+    const result = storeConfigSchema.safeParse({});
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const missing = result.error.issues.map((issue) => issue.path[0]);
+      for (const namespace of ["identity", "theme", "payment", "support", "features", "showcase"]) {
+        expect(missing).toContain(namespace);
+      }
+    }
+  });
+
+  it("each sub-schema independently rejects {}", () => {
+    for (const schema of [identitySchema, themeSchema, supportSchema, featuresSchema, showcaseSchema]) {
+      expect(schema.safeParse({}).success).toBe(false);
+    }
+  });
+
+  it("a valid config round-trips unchanged (no injected values)", () => {
+    const parsed = storeConfigSchema.parse(validConfig);
+    expect(parsed).toEqual(validConfig);
+  });
+});
