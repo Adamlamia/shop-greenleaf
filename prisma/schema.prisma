@@ -1,0 +1,117 @@
+// CORE — do not edit in forks.
+// Data model skeleton per blueprint §4.5 — light by design. Fields are
+// indicative; refined in M2 (catalog) and M3 (orders/payments).
+// Explicitly NOT modeled: customer accounts, inventory, shipping, fulfillment.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/* ---------------------------------------------------------------- */
+/* Catalog                                                           */
+/* ---------------------------------------------------------------- */
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+/// Catalog item — covers both products and services (showcase-first).
+model Product {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String
+  /// Price in the smallest currency unit (e.g. sen for MYR).
+  priceMinor  Int
+  /// Image paths/URLs — showcase metadata, refined in M2.
+  images      String[]
+  categoryId  String?
+  // Deleting a category detaches its products (explicit, non-destructive).
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  /// Showcase-only items can hide pricing ("Request Quote" flow).
+  showcaseOnly Boolean  @default(false)
+  published   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+/* ---------------------------------------------------------------- */
+/* Inquiries — "Request quote" / contact submissions                 */
+/* ---------------------------------------------------------------- */
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  status    InquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+/* ---------------------------------------------------------------- */
+/* Orders & payments — payment intents, webhook-confirmed            */
+/* ---------------------------------------------------------------- */
+
+model Order {
+  id             String          @id @default(cuid())
+  /// Line items as JSON snapshot for M1; may normalize in M3.
+  items          Json
+  /// Total in the smallest currency unit.
+  amountMinor    Int
+  currency       String
+  status         OrderStatus     @default(PENDING)
+  customerName   String
+  customerEmail  String
+  customerPhone  String?
+  paymentRecords PaymentRecord[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+/// Gateway reference + webhook-confirmed status transitions (audit trail).
+model PaymentRecord {
+  id          String        @id @default(cuid())
+  orderId     String
+  // Orders with payment records must never be deleted — audit trail (§9).
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider    String // "billplz" | "hitpay"
+  /// Provider-side reference (bill id / payment request id).
+  providerRef String        @unique
+  status      PaymentStatus @default(PENDING)
+  /// Raw verified webhook payload retained for reconciliation (M3).
+  rawPayload  Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
