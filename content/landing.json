@@ -1,0 +1,19 @@
+{
+  "_comment": "CUSTOMIZATION SURFACE — per-fork landing copy. Validated against landingContentSchema (src/lib/content). JSON forbids comments, hence this field.",
+  "hero": {
+    "title": "Spaces that feel brand new",
+    "subtitle": "Professional home and office services, booked in minutes. Trusted teams, transparent pricing, spotless results.",
+    "ctaLabel": "Browse our services",
+    "image": "hero.svg"
+  },
+  "sections": [
+    {
+      "heading": "Why choose us",
+      "body": "Vetted professionals, eco-friendly products, and a satisfaction guarantee on every visit. We show up on time and leave your space better than we found it."
+    },
+    {
+      "heading": "How it works",
+      "body": "Pick a service, tell us about your space, and choose a time that suits you. We handle the rest — confirmation, reminders, and follow-up included."
+    }
+  ]
+}

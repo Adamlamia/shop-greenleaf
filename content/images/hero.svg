@@ -1,0 +1,2 @@
+<!-- CUSTOMIZATION SURFACE — sample placeholder image; forks replace freely. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800"><rect width="1600" height="800" fill="#e5e7eb"/><circle cx="400" cy="300" r="180" fill="#d1d5db"/><rect x="700" y="450" width="600" height="40" rx="20" fill="#d1d5db"/><rect x="700" y="520" width="440" height="40" rx="20" fill="#d1d5db"/><text x="800" y="280" font-family="sans-serif" font-size="48" fill="#6b7280" text-anchor="middle">Hero image</text></svg>
