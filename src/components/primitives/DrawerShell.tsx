@@ -20,15 +20,22 @@ const FOCUSABLE =
 
 export function DrawerShell({ open, onClose, title, children }: DrawerShellProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
-  // Body scroll lock + initial focus while open.
+  // Body scroll lock + initial focus while open. On close (Escape, backdrop,
+  // or the × button — all flow through open → false) focus returns to the
+  // element that opened the drawer (M4-R4 defect (a)).
   useEffect(() => {
     if (!open) return;
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     panelRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
+      openerRef.current?.focus();
+      openerRef.current = null;
     };
   }, [open]);
 
