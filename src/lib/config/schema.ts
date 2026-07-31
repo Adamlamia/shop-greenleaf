@@ -115,6 +115,71 @@ export const showcaseSchema = z.object({
 });
 
 /* ------------------------------------------------------------------ */
+/* template — layout slots for the baseline UI (M4)                    */
+/* Utility links, header logo/announcement, footer link taxonomy —     */
+/* POLYWOOD_SKELETON.md §1/§7 + scope adjudication. Every field is     */
+/* optional with a safe default: existing fork configs validate        */
+/* unchanged, and absent slots simply collapse in the UI.              */
+/* ------------------------------------------------------------------ */
+
+/** Label + href pair reused by every link slot. */
+export const templateLinkSchema = z.object({
+  label: z.string().min(1, '"label" is required on template links'),
+  href: z.string().min(1, '"href" is required on template links'),
+});
+
+export const templateHeaderSchema = z.object({
+  /** Right side of the announcement bar; empty → the row half is hidden. */
+  utilityLinks: z.array(templateLinkSchema).default([]),
+  /** Announcement bar message; absent → the bar collapses. */
+  announcement: z
+    .object({
+      message: z.string().min(1, '"template.header.announcement.message" is required'),
+      href: z.string().optional(),
+    })
+    .optional(),
+  /** Logo asset (content-route path); absent → text wordmark fallback. */
+  logo: z
+    .object({
+      src: z.string().min(1, '"template.header.logo.src" is required'),
+      alt: z.string().min(1, '"template.header.logo.alt" is required'),
+      width: z.number().int().positive().optional(),
+      height: z.number().int().positive().optional(),
+    })
+    .optional(),
+});
+
+export const templateFooterSchema = z.object({
+  /** Link columns (desktop) / accordion rows (mobile) — fork-defined. */
+  groups: z
+    .array(
+      z.object({
+        title: z.string().min(1, '"template.footer.groups[].title" is required'),
+        links: z.array(templateLinkSchema).default([]),
+      }),
+    )
+    .default([]),
+  social: z
+    .array(
+      z.object({
+        network: z.string().min(1, '"template.footer.social[].network" is required'),
+        href: z.string().min(1, '"template.footer.social[].href" is required'),
+      }),
+    )
+    .default([]),
+  legalLinks: z.array(templateLinkSchema).default([]),
+  /** Optional support phone for the legal bar (spec §7.4). */
+  phone: z.string().optional(),
+  /** Copyright / disclaimer line. */
+  legalText: z.string().optional(),
+});
+
+export const templateConfigSchema = z.object({
+  header: templateHeaderSchema.default({}),
+  footer: templateFooterSchema.default({}),
+});
+
+/* ------------------------------------------------------------------ */
 /* composed store schema                                               */
 /* ------------------------------------------------------------------ */
 export const storeConfigSchema = z.object({
@@ -126,6 +191,19 @@ export const storeConfigSchema = z.object({
   showcase: showcaseSchema,
 });
 
+/** Baseline schema (M4): store schema + optional `template` namespace.
+ *  The default cascade means a config with no `template` key resolves to
+ *  fully-populated empty slots. Kept separate from storeConfigSchema so
+ *  the M2 no-silent-defaults contract on the core namespaces stays intact. */
+export const storeConfigWithTemplateSchema = storeConfigSchema.extend({
+  template: templateConfigSchema.default({}),
+});
+
 export type StoreConfig = z.infer<typeof storeConfigSchema>;
 export type PaymentConfig = z.infer<typeof paymentSchema>;
 export type ThemeConfig = z.infer<typeof themeSchema>;
+export type TemplateConfig = z.infer<typeof templateConfigSchema>;
+/** Resolved config shape (defaults applied) — what the loader exports. */
+export type ResolvedStoreConfig = z.infer<typeof storeConfigWithTemplateSchema>;
+/** Authoring shape (defaults optional) — what defineStore() accepts. */
+export type StoreConfigInput = z.input<typeof storeConfigWithTemplateSchema>;

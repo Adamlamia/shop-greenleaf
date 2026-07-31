@@ -7,7 +7,7 @@
 //     • identity.currency: "identity.currency" is required
 //
 import rawConfig from "../../../store.config";
-import { storeConfigWithTemplateSchema, type ResolvedStoreConfig } from "./template";
+import { storeConfigWithTemplateSchema, type ResolvedStoreConfig } from "./schema";
 
 /** Validation failure is fully explained by its message; the stack is
  *  suppressed so build output stays human-readable, not a stack dump. */
