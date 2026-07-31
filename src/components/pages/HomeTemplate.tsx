@@ -3,8 +3,8 @@
 // sections in reference order: hero → value props → category slider →
 // product rail → editorial splits → press quotes → testimonials →
 // full-bleed banner. Every section is optional-by-data: absent props (or
-// empty arrays) collapse the section. Route integration is R3 — the
-// existing src/app/page.tsx is NOT rewired yet.
+// empty arrays) collapse the section. Owns the degraded state for the
+// catalog-backed sections (featuredUnavailable) so the route stays thin.
 import type { ReactNode } from "react";
 
 import type { EditorialSplitProps } from "../home/EditorialSplit";
@@ -29,13 +29,17 @@ export interface HomeTemplateProps {
   hero: HeroBannerProps;
   valueProps: TemplateValueProp[];
   valuePropsHeading?: string;
-  /** Category slider cards (from catalog categories — wired in R3). */
+  /** Category slider cards (from catalog categories). */
   categories: CategoryCardProps[];
   categoriesHeading?: string;
   /** Featured-product rail (adjudication row 6). */
   featuredHeading: string;
   featuredCards: ReactNode;
   featuredCount: number;
+  /** Degraded-DB state — catalog data source unreachable. */
+  featuredUnavailable?: boolean;
+  /** Legacy landing text sections rendered as simple copy bands. */
+  textSections?: { heading: string; body: string }[];
   /** Editorial section stack from landing content (CONFIG-SLOT). */
   editorialBlocks: EditorialSplitProps[];
   pressQuotes: TemplatePressQuote[];
@@ -53,6 +57,8 @@ export function HomeTemplate({
   featuredHeading,
   featuredCards,
   featuredCount,
+  featuredUnavailable,
+  textSections,
   editorialBlocks,
   pressQuotes,
   testimonials,
@@ -72,11 +78,24 @@ export function HomeTemplate({
           </CardSlider>
         </section>
       ) : null}
-      {featuredCount > 0 ? (
+      {featuredUnavailable ? (
+        <section className="p-brand">
+          <div className="rounded-brand border border-neutral-200 bg-neutral-50 p-brand text-center text-neutral-600">
+            <p className="font-semibold">Catalog temporarily unavailable</p>
+            <p className="mt-1 text-sm">Please check back shortly.</p>
+          </div>
+        </section>
+      ) : featuredCount > 0 ? (
         <ProductRailSection heading={featuredHeading} slideCount={featuredCount}>
           {featuredCards}
         </ProductRailSection>
       ) : null}
+      {textSections?.map((section) => (
+        <section key={section.heading} className="p-brand">
+          <h2 className="mb-2 font-brand text-2xl font-semibold">{section.heading}</h2>
+          <p className="max-w-prose text-neutral-600">{section.body}</p>
+        </section>
+      ))}
       {editorialBlocks.map((block) => (
         <EditorialSplit key={block.heading} {...block} />
       ))}

@@ -23,9 +23,11 @@ export function TestimonialCarousel({ heading, testimonials }: TestimonialCarous
             className="w-80 shrink-0 rounded-brand border border-neutral-200 p-brand"
           >
             {typeof testimonial.rating === "number" ? (
-              // TODO(M4-R3): star glyph rendering (RatingStars treatment).
               <p aria-label={`${testimonial.rating} out of 5 stars`} className="text-sm text-primary">
-                {testimonial.rating} / 5
+                <span aria-hidden>
+                  {"★".repeat(Math.round(testimonial.rating))}
+                  {"☆".repeat(5 - Math.round(testimonial.rating))}
+                </span>
               </p>
             ) : null}
             <blockquote className="mt-2 text-neutral-700">“{testimonial.quote}”</blockquote>

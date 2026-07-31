@@ -1,6 +1,10 @@
 // CORE — do not edit in forks.
 // Hero banner (spec §2.1 section 1; CONFIG-SLOT — image/headline/CTA from
 // content/landing.json). Full-bleed image with overlaid copy block.
+// Art-directed crops via responsive aspect classes: ~3:4 portrait on
+// mobile, ~21:9 letterbox on desktop (spec §2.2).
+import Image from "next/image";
+
 import type { TemplateImage, TemplateLink } from "../types";
 
 export interface HeroBannerProps {
@@ -16,14 +20,11 @@ export interface HeroBannerProps {
 
 export function HeroBanner({ image, eyebrow, title, subtitle, cta, secondaryCta }: HeroBannerProps) {
   return (
-    // TODO(M4-R3): art-directed crops — ~21:9 desktop vs ~3:4 mobile
-    // (spec §2.2) via responsive aspect classes or <picture> sources.
     <section className="relative overflow-hidden bg-neutral-100">
       {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={image.src} alt={image.alt} className="absolute inset-0 h-full w-full object-cover" />
+        <Image src={image.src} alt={image.alt} fill unoptimized className="object-cover" />
       ) : null}
-      <div className="relative flex min-h-80 flex-col items-start justify-center gap-brand p-brand">
+      <div className="relative flex aspect-[3/4] flex-col items-start justify-center gap-brand p-brand sm:aspect-[16/9] lg:aspect-[21/9] lg:max-h-[36rem] lg:w-full">
         {eyebrow ? <p className="text-sm font-semibold uppercase tracking-wide">{eyebrow}</p> : null}
         <h1 className="font-brand text-4xl font-bold">{title}</h1>
         {subtitle ? <p className="max-w-prose text-lg">{subtitle}</p> : null}

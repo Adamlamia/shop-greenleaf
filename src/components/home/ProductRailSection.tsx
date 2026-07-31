@@ -19,10 +19,12 @@ export interface ProductRailSectionProps {
 }
 
 export function ProductRailSection({ heading, headingLink, children, slideCount }: ProductRailSectionProps) {
+  // Routes feed this from getFeaturedProducts (home) / the category query
+  // (PDP cross-sell); an empty result hides the section entirely.
+  if (slideCount === 0) return null;
+
   return (
     <section className="p-brand">
-      {/* TODO(M4-R3): wire to getFeaturedProducts (home) / category query
-          (PDP cross-sell) in the routes; empty result hides the section. */}
       <CardSlider heading={heading} headingLink={headingLink} slideCount={slideCount}>
         {children}
       </CardSlider>

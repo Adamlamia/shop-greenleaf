@@ -46,8 +46,8 @@ export function ContentPageTemplate({ hero, sections }: ContentPageTemplateProps
   return (
     <div className="flex flex-col">
       <HeroBanner {...hero} />
-      {/* TODO(M4-R3): map validated content JSON (landing/page schemas in
-          src/lib/content) into this section stack in the route layer. */}
+      {/* Sections arrive pre-validated: the route maps content JSON through
+          the schemas in src/lib/content into this stack. */}
       {sections.map(renderSection)}
     </div>
   );

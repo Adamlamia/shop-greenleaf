@@ -1,7 +1,10 @@
 // CORE — do not edit in forks.
 // Value-prop strip (spec §8 row 8; CONFIG-SLOT — icons + copy per fork).
-// Desktop: horizontal icon row; mobile collapses to an accordion (R3).
+// Desktop ≥768: horizontal icon grid; mobile collapses the same items to
+// AccordionSection rows (spec §2.1 section 2).
 import type { TemplateValueProp } from "../types";
+
+import { AccordionSection } from "../primitives";
 
 export interface ValuePropStripProps {
   heading?: string;
@@ -14,9 +17,8 @@ export function ValuePropStrip({ heading, items }: ValuePropStripProps) {
   return (
     <section className="p-brand">
       {heading ? <h2 className="mb-brand text-center font-brand text-2xl font-semibold">{heading}</h2> : null}
-      {/* TODO(M4-R3): responsive delta — mobile renders these items as
-          AccordionSection rows instead of a grid (spec §2.1 section 2). */}
-      <ul className="grid grid-cols-2 gap-brand md:grid-cols-4">
+      {/* Desktop grid (≥768). */}
+      <ul className="hidden gap-brand md:grid md:grid-cols-4">
         {items.map((item) => (
           <li key={item.title} className="flex flex-col items-center gap-2 text-center">
             {item.icon ? (
@@ -33,6 +35,19 @@ export function ValuePropStrip({ heading, items }: ValuePropStripProps) {
           </li>
         ))}
       </ul>
+      {/* Mobile accordion (<768). */}
+      <div className="md:hidden">
+        {items.map((item) => (
+          <AccordionSection key={item.title} title={item.title}>
+            <p className="text-sm text-neutral-600">{item.body}</p>
+            {item.link ? (
+              <a href={item.link.href} className="mt-2 inline-block text-sm text-primary underline">
+                {item.link.label}
+              </a>
+            ) : null}
+          </AccordionSection>
+        ))}
+      </div>
     </section>
   );
 }

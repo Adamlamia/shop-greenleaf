@@ -1,9 +1,8 @@
 // CORE — do not edit in forks.
 // PDP skeleton (spec §5.1) — breadcrumbs → [gallery | buy box] →
 // accordions → cross-sell rail. The buy-box CTA slot receives the existing
-// PayNowForm from the route in R3 (feature-gated); qty/ADD-TO-CART and the
-// reviews section are out of scope per the mapping table. Route
-// integration is R3 — src/app/[catalog]/[slug]/ is NOT rewired yet.
+// PayNowForm from the route (feature-gated); qty/ADD-TO-CART and the
+// reviews section are out of scope per the mapping table.
 import type { ReactNode } from "react";
 
 import type { BreadcrumbsProps } from "../pdp/Breadcrumbs";
@@ -37,13 +36,13 @@ export function ProductDetailTemplate({
   return (
     <div className="flex flex-col">
       <Breadcrumbs {...breadcrumbs} />
-      {/* TODO(M4-R3): responsive delta — buy box reflows above the gallery
-          ≤768 from this single markup source (spec §5.2). */}
+      {/* Single markup source: CSS order puts the buy box above the gallery
+          ≤768 and restores gallery-left ≥768 (spec §5.2). */}
       <div className="flex flex-col gap-brand p-brand md:flex-row">
-        <div className="md:w-3/5">
+        <div className="order-2 md:order-1 md:w-3/5">
           <ProductGallery {...gallery} />
         </div>
-        <div className="md:w-2/5">
+        <div className="order-1 md:order-2 md:w-2/5">
           <BuyBox {...buyBox} />
         </div>
       </div>

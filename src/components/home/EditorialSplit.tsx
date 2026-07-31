@@ -14,8 +14,8 @@ export interface EditorialSplitProps {
 
 export function EditorialSplit({ image, eyebrow, heading, body, cta, mediaSide }: EditorialSplitProps) {
   return (
-    // TODO(M4-R3): responsive delta — columns stack on mobile with media
-    // first regardless of mediaSide (spec §2.2).
+    // Mobile stacks the columns with media first regardless of mediaSide
+    // (media renders first in DOM order); mediaSide only flips ≥768.
     <section className={`flex flex-col gap-brand p-brand md:flex-row ${mediaSide === "right" ? "md:flex-row-reverse" : ""}`}>
       <div className="relative aspect-[4/3] flex-1 overflow-hidden rounded-brand bg-neutral-100">
         {image ? (

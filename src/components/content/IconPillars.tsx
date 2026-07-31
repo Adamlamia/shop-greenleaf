@@ -14,7 +14,7 @@ export function IconPillars({ heading, items }: IconPillarsProps) {
   return (
     <section className="p-brand text-center">
       {heading ? <h2 className="mb-brand font-brand text-2xl font-semibold">{heading}</h2> : null}
-      {/* TODO(M4-R3): responsive delta — pillars stack on mobile. */}
+      {/* Pillars stack single-column on mobile, 3-up ≥768. */}
       <ul className="grid grid-cols-1 gap-brand md:grid-cols-3">
         {items.map((item) => (
           <li key={item.title} className="flex flex-col items-center gap-2">

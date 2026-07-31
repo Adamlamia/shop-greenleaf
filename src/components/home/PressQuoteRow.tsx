@@ -12,11 +12,11 @@ export function PressQuoteRow({ quotes }: PressQuoteRowProps) {
 
   return (
     <section className="bg-neutral-50 p-brand">
-      {/* TODO(M4-R3): responsive delta — single-quote carousel on mobile,
-          row of quotes on desktop (spec §2.2). */}
-      <ul className="flex flex-col justify-center gap-brand md:flex-row">
+      {/* Mobile: CSS scroll-snap single-quote carousel; desktop ≥768: static
+          centered row (spec §2.2). */}
+      <ul className="flex snap-x snap-mandatory gap-brand overflow-x-auto md:justify-center md:overflow-visible">
         {quotes.map((quote) => (
-          <li key={quote.outlet} className="max-w-sm text-center">
+          <li key={quote.outlet} className="w-full shrink-0 snap-center text-center md:w-auto md:max-w-sm">
             <p className="text-sm font-semibold uppercase tracking-wide">{quote.outlet}</p>
             <blockquote className="mt-2 text-neutral-600">“{quote.quote}”</blockquote>
           </li>

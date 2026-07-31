@@ -36,8 +36,8 @@ export function BuyBox({
   trustBadges,
 }: BuyBoxProps) {
   return (
-    // TODO(M4-R3): responsive delta — buy box reflows above the gallery
-    // ≤768 (spec §5.2, CSS order from single source markup).
+    // Mobile reflow (buy box above the gallery ≤768) is owned by
+    // ProductDetailTemplate's order classes — single source markup.
     <div className="flex flex-col gap-brand">
       <h1 className="font-brand text-3xl font-bold">{title}</h1>
       <p className="text-2xl text-primary">{priceLabel}</p>
