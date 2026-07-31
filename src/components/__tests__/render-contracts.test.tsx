@@ -189,11 +189,11 @@ describe("footer slots — groups, social, and legal each collapse independently
 });
 
 describe("ChatWidgetSlot — config gating (M4-R4 requirement 4)", () => {
-  // store.config.ts ships `chatdaddy.enabled: true` with NO widgetId, and
-  // supportSchema accepts that combination (see config/__tests__). The
-  // guarantee that keeps the shipped default safe therefore lives here: no
-  // widget id → no mount point, no embed.
-  it("renders nothing when enabled without a widgetId (the shipped default)", () => {
+  // Since the M4-R5 defect (d) fix, supportSchema rejects `enabled: true`
+  // with no widgetId, and store.config.ts ships `enabled: false`. The
+  // component keeps the same guard as defense-in-depth: no widget id → no
+  // mount point, no embed — regardless of what the props claim.
+  it("renders nothing when enabled without a widgetId (defense-in-depth)", () => {
     expect(renderHtml(<ChatWidgetSlot enabled />)).toBe("");
   });
 

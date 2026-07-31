@@ -35,9 +35,10 @@ export default defineStore({
 
   // Support — config-gated ChatDaddy embed
   support: {
-    // Set widgetId (non-secret, from the ChatDaddy dashboard) to activate
-    // the chat launcher — until then the slot renders nothing.
-    chatdaddy: { enabled: true },
+    // Enable together with widgetId (non-secret, from the ChatDaddy
+    // dashboard) to activate the chat launcher. Enabling without a widgetId
+    // fails config validation loudly (M4-R5 defect fix).
+    chatdaddy: { enabled: false },
     // chatdaddy: { enabled: true, widgetId: "your-widget-id" },
   },
 

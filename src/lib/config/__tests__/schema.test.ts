@@ -16,6 +16,7 @@ import {
   templateConfigSchema,
   templateFooterSchema,
   templateHeaderSchema,
+  templateLinkSchema,
   themeSchema,
 } from "../schema";
 
@@ -313,19 +314,18 @@ describe("template slots — malformed slots fail loudly with a readable message
     return (result.error?.issues ?? []).map((issue) => `${issue.path.join(".")}: ${issue.message}`);
   }
 
-  // Zod 3 semantics discovered by this round (M4-R4 report §5): a custom
-  // message attached with `z.string().min(1, "…")` is only emitted for a
-  // present-but-empty string. An ABSENT key short-circuits to the generic
-  // "Required" and the authored, path-naming message is lost. The build
-  // output stays locatable (the loader prefixes the issue path), but it is
-  // less readable than the schema's messages promise. Asserted as-is below
-  // — not relaxed, and not worked around in the schema.
-  it("a utility link missing href is rejected, naming href and the array index", () => {
+  // Zod 3 semantics discovered by M4-R4 (report §5) and fixed in M4-R5
+  // (defect (c)): `z.string().min(1, "…")` alone only emits the authored
+  // message for a present-but-empty string — an ABSENT key short-circuited
+  // to the generic "Required". The schema now pairs every authored message
+  // with `required_error`, so missing and empty keys report the same
+  // readable, path-naming line.
+  it("a utility link missing href is rejected with the authored message and array index", () => {
     const result = templateHeaderSchema.safeParse({
       utilityLinks: [{ label: "About us", href: "/about" }, { label: "No target" }],
     });
     expect(result.success).toBe(false);
-    expect(issuesOf(result)).toEqual(["utilityLinks.1.href: Required"]);
+    expect(issuesOf(result)).toEqual(['utilityLinks.1.href: "href" is required on template links']);
   });
 
   it("a present-but-empty href emits the authored template-link message", () => {
@@ -345,7 +345,7 @@ describe("template slots — malformed slots fail loudly with a readable message
     // actual field name, not the prose label.
     const result = templateFooterSchema.safeParse({ groups: [{ links: [] }] });
     expect(result.success).toBe(false);
-    expect(issuesOf(result)).toEqual(["groups.0.title: Required"]);
+    expect(issuesOf(result)).toEqual(['groups.0.title: "template.footer.groups[].title" is required']);
   });
 
   it("an empty-string footer group heading is rejected with the authored message", () => {
@@ -375,7 +375,7 @@ describe("template slots — malformed slots fail loudly with a readable message
   it("a logo without alt text is rejected (a11y is a schema-level contract)", () => {
     const result = templateHeaderSchema.safeParse({ logo: { src: "/logo.svg" } });
     expect(result.success).toBe(false);
-    expect(issuesOf(result)).toEqual(["logo.alt: Required"]);
+    expect(issuesOf(result)).toEqual(['logo.alt: "template.header.logo.alt" is required']);
   });
 
   it("an empty logo alt emits the authored message (empty alt is not valid a11y)", () => {
@@ -401,20 +401,41 @@ describe("template slots — malformed slots fail loudly with a readable message
   });
 });
 
-describe("supportSchema — chatdaddy gating semantics (as implemented)", () => {
-  it("enabled:true with no widgetId is LEGAL config — the gate lives in the UI", () => {
-    // Documented current semantics: the schema only carries the flag, and the
-    // shipped store.config.ts ships exactly this combination. The rendering
-    // consequence (ChatWidgetSlot renders null) is pinned in
-    // src/components/__tests__/render-contracts.test.tsx.
+describe("supportSchema — chatdaddy misconfiguration fails loudly (M4-R5 defect (d) fix)", () => {
+  it("enabled:true with no widgetId is rejected with the authored readable error", () => {
+    // M4-R4 documented this combination as silently legal (the widget just
+    // rendered nothing). That silent misconfiguration is now a loud one.
     const result = supportSchema.safeParse({ chatdaddy: { enabled: true } });
+    expect(result.success).toBe(false);
+    const messages = (result.success ? [] : result.error.issues).map((issue) => issue.message);
+    expect(messages).toEqual([
+      '"support.chatdaddy.widgetId" is required when "support.chatdaddy.enabled" is true — set the id from the ChatDaddy dashboard or set enabled to false',
+    ]);
+    // The issue path points at the field a fork must set.
+    const paths = (result.success ? [] : result.error.issues).map((issue) => issue.path.join("."));
+    expect(paths).toEqual(["chatdaddy.widgetId"]);
+  });
+
+  it("an empty-string widgetId with enabled:true is rejected too (no loophole)", () => {
+    expect(supportSchema.safeParse({ chatdaddy: { enabled: true, widgetId: "" } }).success).toBe(
+      false,
+    );
+  });
+
+  it("enabled:true WITH a widgetId is valid — the activated posture", () => {
+    const result = supportSchema.safeParse({ chatdaddy: { enabled: true, widgetId: "zzid" } });
+    expect(result.success).toBe(true);
+  });
+
+  it("enabled:false needs no widgetId — the shipped default posture", () => {
+    const result = supportSchema.safeParse({ chatdaddy: { enabled: false } });
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.chatdaddy.widgetId).toBeUndefined();
   });
 
-  it("the shipped config is that exact combination (enabled, no widgetId)", () => {
+  it("the shipped config parses (flipped to enabled:false by the M4-R5 fix)", () => {
     const parsed = storeConfigWithTemplateSchema.parse(rawStoreConfig);
-    expect(parsed.support.chatdaddy.enabled).toBe(true);
+    expect(parsed.support.chatdaddy.enabled).toBe(false);
     expect(parsed.support.chatdaddy.widgetId).toBeUndefined();
   });
 
@@ -424,5 +445,49 @@ describe("supportSchema — chatdaddy gating semantics (as implemented)", () => 
 
   it("a non-boolean enabled flag is rejected", () => {
     expect(supportSchema.safeParse({ chatdaddy: { enabled: "yes" } }).success).toBe(false);
+  });
+});
+
+describe("href scheme allow-list — config values land in DOM attributes (M4-R5 security)", () => {
+  it.each([
+    ["javascript scheme", "javascript:alert(1)"],
+    ["mixed-case evasion", "JaVaScRiPt:alert(1)"],
+    ["whitespace evasion", "jav\tascript:alert(1)"],
+    ["data URL", "data:text/html,<script>alert(1)</script>"],
+    ["vbscript scheme", "vbscript:msgbox(1)"],
+  ])("template link href rejects %s", (_label, href) => {
+    const result = templateLinkSchema.safeParse({ label: "x", href });
+    expect(result.success).toBe(false);
+    const messages = (result.success ? [] : result.error.issues).map((issue) => issue.message);
+    expect(messages.join("\n")).toContain("other URL schemes are not allowed");
+  });
+
+  it.each([
+    ["relative path", "/about"],
+    ["fragment", "#terms"],
+    ["https", "https://example.com"],
+    ["http", "http://example.com"],
+    ["mailto", "mailto:hi@example.com"],
+    ["tel", "tel:+60123456789"],
+  ])("template link href accepts %s", (_label, href) => {
+    expect(templateLinkSchema.safeParse({ label: "x", href }).success).toBe(true);
+  });
+
+  it("announcement href, logo src, and social href all carry the same guard", () => {
+    expect(
+      templateHeaderSchema.safeParse({
+        announcement: { message: "zz", href: "javascript:alert(1)" },
+      }).success,
+    ).toBe(false);
+    expect(
+      templateHeaderSchema.safeParse({
+        logo: { src: "javascript:alert(1)", alt: "Shop" },
+      }).success,
+    ).toBe(false);
+    expect(
+      templateFooterSchema.safeParse({
+        social: [{ network: "X", href: "javascript:alert(1)" }],
+      }).success,
+    ).toBe(false);
   });
 });
