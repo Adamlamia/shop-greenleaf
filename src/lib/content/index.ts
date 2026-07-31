@@ -120,6 +120,93 @@ export async function getLandingContent(): Promise<LandingContent> {
   return parsed.data;
 }
 
+/* ------------------------------------------------------------------ */
+/* Content pages — generic marketing pages (M4 template, spec §4)      */
+/* ------------------------------------------------------------------ */
+// Section kinds mirror ContentPageTemplate's discriminated union; image
+// fields are file names inside content/images/ (resolved by the route via
+// contentImageUrl), keeping the JSON contract consistent with landing.json.
+export const contentPageSchema = z.object({
+  hero: z.object({
+    title: z.string().min(1, '"hero.title" is required'),
+    subtitle: z.string().optional(),
+    ctaLabel: z.string().optional(),
+    ctaHref: z.string().optional(),
+    image: z.string().optional(),
+    eyebrow: z.string().optional(),
+  }),
+  sections: z.array(
+    z.discriminatedUnion("kind", [
+      z.object({
+        kind: z.literal("editorialSplit"),
+        image: z.string().optional(),
+        eyebrow: z.string().optional(),
+        heading: z.string().min(1, '"sections[].heading" is required'),
+        body: z.string().min(1, '"sections[].body" is required'),
+        ctaLabel: z.string().optional(),
+        ctaHref: z.string().optional(),
+        mediaSide: z.enum(["left", "right"]).optional(),
+      }),
+      z.object({
+        kind: z.literal("iconPillars"),
+        heading: z.string().optional(),
+        items: z.array(
+          z.object({
+            icon: z.string().optional(),
+            title: z.string().min(1, '"sections[].items[].title" is required'),
+            body: z.string().min(1, '"sections[].items[].body" is required'),
+          }),
+        ),
+      }),
+      z.object({
+        kind: z.literal("stepCarousel"),
+        heading: z.string().optional(),
+        steps: z.array(
+          z.object({
+            image: z.string().optional(),
+            label: z.string().min(1, '"sections[].steps[].label" is required'),
+            body: z.string().min(1, '"sections[].steps[].body" is required'),
+          }),
+        ),
+      }),
+      z.object({
+        kind: z.literal("quoteBlock"),
+        photo: z.string().optional(),
+        quote: z.string().min(1, '"sections[].quote" is required'),
+        attribution: z.string().optional(),
+      }),
+      z.object({
+        kind: z.literal("fullBleedBanner"),
+        image: z.string().optional(),
+        headline: z.string().min(1, '"sections[].headline" is required'),
+        ctaLabel: z.string().optional(),
+        ctaHref: z.string().optional(),
+      }),
+    ]),
+  ),
+});
+export type ContentPageContent = z.infer<typeof contentPageSchema>;
+
+/** Loads and validates a content page file (e.g. "about.json") from
+ *  content/pages/. Same fail-loudly philosophy as getLandingContent. */
+export async function getContentPage(file: string): Promise<ContentPageContent> {
+  const fullPath = path.join(CONTENT_ROOT, "pages", file);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await fs.readFile(fullPath, "utf8"));
+  } catch {
+    throw new Error(`Content page file "content/pages/${file}" is missing or not valid JSON.`);
+  }
+  const parsed = contentPageSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((i) => `  • ${i.path.join(".") || "(root)"}: ${i.message}`)
+      .join("\n");
+    throw new Error(`Invalid content page in "content/pages/${file}":\n${issues}`);
+  }
+  return parsed.data;
+}
+
 /** Public URL for a fork image stored in content/images/ (served by the
  *  sanitized core route at src/app/api/content-images/). */
 export function contentImageUrl(file: string): string {

@@ -1,22 +1,25 @@
 // CORE — do not edit in forks.
-// Product/service detail — gallery, description, locale/currency-formatted
-// price. Unknown slug → notFound() (clean 404, no error leak).
+// Product/service detail — renders the ProductDetailTemplate (M4-R3) with
+// the existing PayNowForm mounted in the buy-box CTA slot (feature-gated).
+// Unknown slug → notFound() (clean 404, no error leak).
 //
 // NOTE: the static "c" segment (category filter route) takes precedence
 // over this [slug] route, so a product slugged exactly "c" would be
 // shadowed — the seed convention is multi-word slugs, which avoids this.
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CatalogUnavailable } from "@/components/CatalogUnavailable";
+import { ProductCard } from "@/components/plp/ProductCard";
+import { ProductDetailTemplate } from "@/components/pages";
 import {
   CatalogUnavailableError,
   getProductBySlug,
+  getProducts,
   getProductSlugs,
+  type ProductCardData,
   type ProductDetailData,
 } from "@/lib/catalog";
+import { toProductCardProps } from "@/lib/catalog/view";
 import { storeConfig } from "@/lib/config";
 import { contentImageUrl } from "@/lib/content";
 import { displayPrice } from "@/lib/format";
@@ -71,70 +74,71 @@ export default async function ProductDetailPage({
     product = await getProductBySlug(slug);
   } catch (error) {
     if (!(error instanceof CatalogUnavailableError)) throw error;
-    return (
-      <main className="mx-auto max-w-4xl p-brand">
-        <CatalogUnavailable />
-      </main>
-    );
+    // Template-owned degraded state (M4-R3).
+    return <ProductDetailTemplate unavailable />;
   }
   if (!product) notFound();
 
-  const [cover, ...rest] = product.images;
+  // Cross-sell rail — same-category items; a failure here never takes the
+  // page down (the product itself already loaded).
+  let crossSell: ProductCardData[] = [];
+  if (product.category) {
+    try {
+      const siblings = await getProducts({ categorySlug: product.category.slug });
+      crossSell = siblings.filter((item) => item.slug !== product.slug).slice(0, 8);
+    } catch (error) {
+      if (!(error instanceof CatalogUnavailableError)) throw error;
+    }
+  }
+
+  const catalogLabel = catalog.charAt(0).toUpperCase() + catalog.slice(1);
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-brand p-brand">
-      <Link href={`/${catalog}`} className="text-sm text-primary hover:underline">
-        ← Back to all {catalog}
-      </Link>
-
-      {/* Gallery */}
-      {cover ? (
-        <div className="relative aspect-[4/3] overflow-hidden rounded-brand bg-neutral-100">
-          <Image
-            src={contentImageUrl(cover)}
-            alt={product.name}
-            fill
-            unoptimized
-            className="object-cover"
+    <ProductDetailTemplate
+      breadcrumbs={{
+        trail: [
+          { label: catalogLabel, href: `/${catalog}` },
+          ...(product.category
+            ? [
+                {
+                  label: product.category.name,
+                  href: `/${catalog}/c/${product.category.slug}`,
+                },
+              ]
+            : []),
+          { label: product.name, href: `/${catalog}/${product.slug}` },
+        ],
+      }}
+      gallery={{
+        media: product.images.map((image) => ({
+          src: contentImageUrl(image),
+          alt: product.name,
+        })),
+      }}
+      buyBox={{
+        title: product.name,
+        priceLabel: displayPrice(product),
+        summary: product.category?.name,
+        swatches: [], // single-SKU catalog (adjudication row 12)
+        trustBadges: [],
+        /* Pay Now (M3) — explicit feature opt-in + payable item + complete
+           payment config; otherwise no payment UI renders at all.
+           TODO(M4): inquiry form for showcase-only items. */
+        ctaSlot: isPayNowAvailable(product) ? (
+          <PayNowForm
+            action={createOrderAction.bind(null, product.slug)}
+            priceLabel={displayPrice(product)}
           />
-        </div>
-      ) : null}
-      {rest.length > 0 ? (
-        <div className="grid grid-cols-3 gap-brand sm:grid-cols-4">
-          {rest.map((image) => (
-            <div key={image} className="relative aspect-square overflow-hidden rounded-brand bg-neutral-100">
-              <Image
-                src={contentImageUrl(image)}
-                alt=""
-                fill
-                unoptimized
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="flex flex-col gap-2">
-        {product.category ? (
-          <p className="text-sm text-neutral-500">{product.category.name}</p>
-        ) : null}
-        <h1 className="text-3xl font-bold">{product.name}</h1>
-        <p className="text-2xl font-semibold text-primary">{displayPrice(product)}</p>
-        <p className="mt-2 max-w-prose whitespace-pre-line text-neutral-600">
-          {product.description}
-        </p>
-      </div>
-
-      {/* Pay Now (M3) — explicit feature opt-in + payable item + complete
-          payment config; otherwise no payment UI renders at all.
-          TODO(M4): inquiry form for showcase-only items. */}
-      {isPayNowAvailable(product) ? (
-        <PayNowForm
-          action={createOrderAction.bind(null, product.slug)}
-          priceLabel={displayPrice(product)}
-        />
-      ) : null}
-    </main>
+        ) : null,
+      }}
+      accordions={{
+        sections: [{ title: "Details", body: product.description, defaultOpen: true }],
+      }}
+      crossSellHeading={product.category ? `More in ${product.category.name}` : undefined}
+      crossSellCount={crossSell.length}
+      crossSellCards={crossSell.map((item) => (
+        <ProductCard key={item.id} {...toProductCardProps(item)} />
+      ))}
+    />
   );
 }

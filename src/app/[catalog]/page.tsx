@@ -1,19 +1,23 @@
 // CORE — do not edit in forks.
 // Catalog listing — the [catalog] segment is dynamic so the route label
 // ("products", "services", …) is a config decision, never a hardcoded path.
-// Any other value for the segment 404s.
+// Any other value for the segment 404s. Renders the CatalogListingTemplate
+// (M4-R3); sort/page arrive via searchParams (this page renders per-request
+// when they are used — accepted trade-off for stateless sort links).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CatalogUnavailable } from "@/components/CatalogUnavailable";
-import { CatalogView } from "@/components/CatalogView";
+import { ProductCard } from "@/components/plp/ProductCard";
+import { CatalogListingTemplate } from "@/components/pages";
+import { CatalogUnavailableError, getProducts, type ProductCardData } from "@/lib/catalog";
 import {
-  CatalogUnavailableError,
-  getCategories,
-  getProducts,
-  type CategorySummary,
-  type ProductCardData,
-} from "@/lib/catalog";
+  CATALOG_SORT_OPTIONS,
+  catalogPageHref,
+  parseCatalogSort,
+  parsePageParam,
+  PLP_PAGE_SIZE,
+  toProductCardProps,
+} from "@/lib/catalog/view";
 import { storeConfig } from "@/lib/config";
 
 // ISR: catalog changes arrive via seed/Prisma Studio, not real-time — 300s
@@ -30,29 +34,54 @@ export const metadata: Metadata = {
 
 export default async function CatalogPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ catalog: string }>;
+  searchParams: Promise<{ sort?: string; page?: string }>;
 }) {
-  const { catalog } = await params;
+  const [{ catalog }, query] = await Promise.all([params, searchParams]);
   if (catalog !== storeConfig.showcase.catalogRouteLabel) notFound();
 
-  let categories: CategorySummary[];
+  const title = catalog.charAt(0).toUpperCase() + catalog.slice(1);
+  const sort = parseCatalogSort(query.sort);
+
   let products: ProductCardData[];
   try {
-    [categories, products] = await Promise.all([getCategories(), getProducts()]);
+    products = await getProducts({ sort });
   } catch (error) {
     if (!(error instanceof CatalogUnavailableError)) throw error;
+    // Template-owned degraded state — header renders, listing is replaced.
     return (
-      <main className="mx-auto max-w-6xl p-brand">
-        <CatalogUnavailable />
-      </main>
+      <CatalogListingTemplate
+        unavailable
+        header={{ title }}
+        toolbar={{ itemCount: 0, sortOptions: CATALOG_SORT_OPTIONS }}
+        productCards={null}
+        pagination={{ pageCount: 1, currentPage: 1, pageHref: () => `/${catalog}` }}
+      />
     );
   }
 
+  const pageCount = Math.max(1, Math.ceil(products.length / PLP_PAGE_SIZE));
+  const currentPage = parsePageParam(query.page, pageCount);
+  const pageItems = products.slice((currentPage - 1) * PLP_PAGE_SIZE, currentPage * PLP_PAGE_SIZE);
+
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-brand p-brand">
-      <h1 className="text-3xl font-bold capitalize">{catalog}</h1>
-      <CatalogView products={products} categories={categories} />
-    </main>
+    <CatalogListingTemplate
+      header={{ title }}
+      toolbar={{
+        itemCount: products.length,
+        sortOptions: CATALOG_SORT_OPTIONS,
+        activeSort: sort,
+      }}
+      productCards={pageItems.map((product) => (
+        <ProductCard key={product.id} {...toProductCardProps(product)} />
+      ))}
+      pagination={{
+        pageCount,
+        currentPage,
+        pageHref: (page) => catalogPageHref(`/${catalog}`, sort, page),
+      }}
+    />
   );
 }

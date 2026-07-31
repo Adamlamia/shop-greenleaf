@@ -1,13 +1,17 @@
 // CORE — do not edit in forks.
-// Landing page — hero + marketing sections from /content (Zod-validated),
-// featured products from the DB. All copy and imagery flow from the
+// Landing page — maps validated landing content + catalog data into the
+// HomeTemplate skeleton (M4-R3). All copy and imagery flow from the
 // customization surface; nothing brand-specific lives here.
-import Image from "next/image";
-import Link from "next/link";
-
-import { CatalogUnavailable } from "@/components/CatalogUnavailable";
-import { ProductCard } from "@/components/ProductCard";
-import { CatalogUnavailableError, getFeaturedProducts, type ProductCardData } from "@/lib/catalog";
+import { ProductCard } from "@/components/plp/ProductCard";
+import { HomeTemplate } from "@/components/pages";
+import {
+  CatalogUnavailableError,
+  getCategories,
+  getFeaturedProducts,
+  type CategorySummary,
+  type ProductCardData,
+} from "@/lib/catalog";
+import { toProductCardProps } from "@/lib/catalog/view";
 import { storeConfig } from "@/lib/config";
 import { contentImageUrl, getLandingContent } from "@/lib/content";
 
@@ -19,64 +23,80 @@ export const revalidate = 300;
 export default async function HomePage() {
   const content = await getLandingContent();
   const { catalogRouteLabel, featuredCount } = storeConfig.showcase;
+  const catalogHref = `/${catalogRouteLabel}`;
 
-  // DB-unavailable degrades gracefully: hero + sections still render.
+  // DB-unavailable degrades gracefully: hero + content sections still
+  // render; HomeTemplate owns the catalog-down notice (featuredUnavailable).
   let featured: ProductCardData[] | null;
+  let categories: CategorySummary[];
   try {
-    featured = await getFeaturedProducts(featuredCount);
+    [featured, categories] = await Promise.all([
+      getFeaturedProducts(featuredCount),
+      getCategories(),
+    ]);
   } catch (error) {
     if (!(error instanceof CatalogUnavailableError)) throw error;
     featured = null;
+    categories = [];
   }
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-brand p-brand">
-      {/* Hero — copy from content/landing.json */}
-      <section className="flex flex-col items-center gap-brand rounded-brand bg-primary p-brand py-16 text-center text-primary-foreground">
-        <h1 className="text-4xl font-bold sm:text-5xl">{content.hero.title}</h1>
-        <p className="max-w-prose text-lg opacity-90">{content.hero.subtitle}</p>
-        <Link
-          href={`/${catalogRouteLabel}`}
-          className="rounded-brand bg-primary-foreground px-6 py-3 font-semibold text-primary"
-        >
-          {content.hero.ctaLabel}
-        </Link>
-        {content.hero.image ? (
-          <div className="relative mt-4 aspect-[2/1] w-full max-w-3xl overflow-hidden rounded-brand">
-            <Image
-              src={contentImageUrl(content.hero.image)}
-              alt=""
-              fill
-              unoptimized
-              className="object-cover"
-            />
-          </div>
-        ) : null}
-      </section>
-
-      {/* Marketing sections — from content/landing.json */}
-      {content.sections.map((section) => (
-        <section key={section.heading} className="rounded-brand border border-neutral-200 p-brand">
-          <h2 className="text-2xl font-semibold text-primary">{section.heading}</h2>
-          <p className="mt-2 max-w-prose text-neutral-600">{section.body}</p>
-        </section>
+    <HomeTemplate
+      hero={{
+        eyebrow: content.hero.eyebrow,
+        title: content.hero.title,
+        subtitle: content.hero.subtitle,
+        cta: { label: content.hero.ctaLabel, href: catalogHref },
+        image: content.hero.image
+          ? { src: contentImageUrl(content.hero.image), alt: "" }
+          : undefined,
+      }}
+      valueProps={(content.valueProps ?? []).map((prop) => ({
+        icon: prop.icon ? { src: contentImageUrl(prop.icon), alt: "" } : undefined,
+        title: prop.title,
+        body: prop.body,
+      }))}
+      categories={categories.map((category) => ({
+        label: category.name,
+        href: `${catalogHref}/c/${category.slug}`,
+      }))}
+      featuredHeading="Featured"
+      featuredCards={(featured ?? []).map((product) => (
+        <ProductCard key={product.id} {...toProductCardProps(product)} />
       ))}
-
-      {/* Featured catalog items — from the DB */}
-      <section className="flex flex-col gap-brand">
-        <h2 className="text-2xl font-semibold">Featured</h2>
-        {featured === null ? (
-          <CatalogUnavailable />
-        ) : featured.length === 0 ? (
-          <p className="text-neutral-500">Nothing featured yet — check back soon.</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-brand sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
+      featuredCount={featured?.length ?? 0}
+      featuredUnavailable={featured === null}
+      textSections={content.sections}
+      editorialBlocks={(content.editorialBlocks ?? []).map((block) => ({
+        image: block.image ? { src: contentImageUrl(block.image), alt: "" } : undefined,
+        eyebrow: block.eyebrow,
+        heading: block.heading,
+        body: block.body,
+        cta:
+          block.ctaLabel && block.ctaHref
+            ? { label: block.ctaLabel, href: block.ctaHref }
+            : undefined,
+        mediaSide: block.mediaSide ?? "left",
+      }))}
+      pressQuotes={content.pressQuotes ?? []}
+      testimonials={content.testimonials ?? []}
+      closingBanner={
+        content.closingBanner
+          ? {
+              image: content.closingBanner.image
+                ? { src: contentImageUrl(content.closingBanner.image), alt: "" }
+                : undefined,
+              headline: content.closingBanner.headline,
+              cta:
+                content.closingBanner.ctaLabel && content.closingBanner.ctaHref
+                  ? {
+                      label: content.closingBanner.ctaLabel,
+                      href: content.closingBanner.ctaHref,
+                    }
+                  : undefined,
+            }
+          : undefined
+      }
+    />
   );
 }
