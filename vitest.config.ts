@@ -4,8 +4,12 @@
 // Conventions:
 //   • Tests are CORE and live in colocated __tests__/ directories next to
 //     the module under test (src/**/__tests__/*.test.ts) — one uniform rule.
+//     Component/route render tests use the .test.tsx extension so JSX reads
+//     naturally (M4-R4 test round); both extensions are collected.
 //   • Environment is plain Node: M2 surfaces are pure functions, Zod
 //     schemas, and server-side handlers — no DOM needed, no jsdom dep.
+//     M4-R4 render tests therefore assert server-rendered markup via
+//     react-dom/server (structure, classes, ARIA), not live DOM events.
 //   • Determinism: no database, no network. Prisma and fs are mocked at the
 //     module boundary inside the tests themselves (vi.mock), never partially
 //     through a layer.
@@ -24,7 +28,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/__tests__/**/*.test.ts"],
+    include: ["src/**/__tests__/**/*.test.ts", "src/**/__tests__/**/*.test.tsx"],
     // No-network determinism guard (chain #7): unmocked fetch fails the test.
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
