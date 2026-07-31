@@ -11,9 +11,8 @@ export function CategoryChipRow({ categories }: CategoryChipRowProps) {
   if (categories.length === 0) return null;
 
   return (
-    // TODO(M4-R3): responsive delta — render on mobile/tablet only; desktop
-    // uses the header nav row instead (spec §1.2).
-    <nav aria-label="Categories" className="flex gap-2 overflow-x-auto px-brand py-2">
+    // Mobile/tablet only — desktop uses the header nav row instead (spec §1.2).
+    <nav aria-label="Categories" className="flex gap-2 overflow-x-auto px-brand py-2 lg:hidden">
       {categories.map((category) => (
         <a
           key={category.href}

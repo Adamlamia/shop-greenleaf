@@ -1,9 +1,12 @@
 // CORE — do not edit in forks.
 // Site shell — global chrome composing announcement bar, header, chip row,
 // nav drawer, footer, and the ChatDaddy slot around page content (spec §1).
-// Purely presentational: every prop is display data prepared by the routes
-// in R3; the shell owns no state and reads no config directly.
-import type { ReactNode } from "react";
+// Client boundary solely for the drawer open state wiring the header
+// hamburger to the mobile NavDrawer; all display data still arrives as
+// props prepared by the routes.
+"use client";
+
+import { useState, type ReactNode } from "react";
 
 import type { AnnouncementBarProps } from "./AnnouncementBar";
 import type { SiteFooterProps } from "./SiteFooter";
@@ -20,7 +23,7 @@ import { SiteHeader } from "./SiteHeader";
 
 export interface SiteShellProps {
   announcement: AnnouncementBarProps;
-  header: SiteHeaderProps;
+  header: Omit<SiteHeaderProps, "onMenuOpen">;
   /** Mobile category chips (spec §1.2); empty array hides the row. */
   categoryChips: TemplateLink[];
   footer: SiteFooterProps;
@@ -36,14 +39,21 @@ export function SiteShell({
   chatWidget,
   children,
 }: SiteShellProps) {
+  // Drawer open state — the client boundary wiring the header hamburger to
+  // the mobile NavDrawer (spec §1.3).
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
     <div className="flex min-h-screen flex-col">
       <AnnouncementBar {...announcement} />
-      <SiteHeader {...header} />
+      <SiteHeader {...header} onMenuOpen={() => setDrawerOpen(true)} />
       <CategoryChipRow categories={categoryChips} />
-      {/* TODO(M4-R3): drawer open state lives in a client boundary wired to
-          the header hamburger; statically closed in the scaffold. */}
-      <NavDrawer open={false} navItems={header.navItems} utilityLinks={announcement.utilityLinks} />
+      <NavDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        navItems={header.navItems}
+        utilityLinks={announcement.utilityLinks}
+      />
       <main className="flex-1">{children}</main>
       <SiteFooter {...footer} />
       <ChatWidgetSlot {...chatWidget} />

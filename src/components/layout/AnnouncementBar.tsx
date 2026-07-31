@@ -15,9 +15,9 @@ export function AnnouncementBar({ message, href, utilityLinks }: AnnouncementBar
   if (!message && utilityLinks.length === 0) return null;
 
   return (
-    <div className="flex items-center justify-between gap-brand bg-neutral-900 px-brand py-2 text-xs text-white">
-      {/* TODO(M4-R3): responsive delta — utility links hidden on mobile,
-          message centered (spec §1.2). */}
+    <div className="flex items-center justify-center gap-brand bg-neutral-900 px-brand py-2 text-xs text-white md:justify-between">
+      {/* Utility links are desktop-only; on mobile the message is centered
+          alone (spec §1.2). */}
       <p className="flex-1 text-center">
         {message ? (
           href ? (
@@ -30,7 +30,7 @@ export function AnnouncementBar({ message, href, utilityLinks }: AnnouncementBar
         ) : null}
       </p>
       {utilityLinks.length > 0 ? (
-        <nav aria-label="Utility" className="flex gap-brand">
+        <nav aria-label="Utility" className="hidden gap-brand md:flex">
           {utilityLinks.map((link) => (
             <a key={link.href} href={link.href} className="whitespace-nowrap hover:underline">
               {link.label}
