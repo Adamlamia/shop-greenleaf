@@ -3,7 +3,8 @@
 // (docs/reference/polywood/POLYWOOD_SKELETON.md §8). These are display
 // contracts only: every string arrives pre-formatted (labels, price text)
 // and every asset arrives as a resolved URL — no Prisma types, no config
-// imports. Data wiring happens in the routes (TODO(M4-R3)).
+// imports. Data wiring lives in the routes (src/app/**), which map catalog
+// records and validated config/content into these shapes.
 
 /** A single navigable link (nav items, footer links, breadcrumbs, CTAs). */
 export interface TemplateLink {
@@ -11,10 +12,14 @@ export interface TemplateLink {
   href: string;
 }
 
-/** A resolved image reference — src is a final URL (content route or CDN). */
+/** A resolved image reference — src is a final URL (content route or CDN).
+ *  width/height are optional intrinsic dimensions for next/image sizing
+ *  (config-declared where the asset comes from store.config.ts). */
 export interface TemplateImage {
   src: string;
   alt: string;
+  width?: number;
+  height?: number;
 }
 
 /** Top-level nav item; children render as a simple dropdown (spec §1.3 —

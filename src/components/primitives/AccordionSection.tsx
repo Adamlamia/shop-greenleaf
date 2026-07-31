@@ -1,9 +1,10 @@
+"use client";
 // CORE — do not edit in forks.
 // Generic accordion row (spec §10: one AccordionSection serves the footer
-// groups, PDP sections, value-prop accordions, and FAQs). Scaffolded on
-// native <details>/<summary> so the static skeleton is usable without JS;
-// R3 may promote it to a controlled client component for animation.
-import type { ReactNode } from "react";
+// groups, PDP sections, value-prop accordions, and FAQs). Controlled
+// disclosure with a +/− toggle icon and an animated open/close (grid-rows
+// transition — disabled under prefers-reduced-motion via motion-reduce).
+import { useId, useState, type ReactNode } from "react";
 
 export interface AccordionSectionProps {
   title: string;
@@ -12,12 +13,33 @@ export interface AccordionSectionProps {
 }
 
 export function AccordionSection({ title, children, defaultOpen }: AccordionSectionProps) {
+  const [open, setOpen] = useState(defaultOpen ?? false);
+  const panelId = useId();
+
   return (
-    <details open={defaultOpen} className="border-b border-neutral-200">
-      {/* TODO(M4-R3): replace the native marker with the +/− toggle icon and
-          add open/close animation (controlled state, reduced-motion aware). */}
-      <summary className="cursor-pointer list-none py-brand font-semibold">{title}</summary>
-      <div className="pb-brand text-sm text-neutral-600">{children}</div>
-    </details>
+    <div className="border-b border-neutral-200">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center justify-between py-brand text-left font-semibold"
+      >
+        {title}
+        <span aria-hidden className="ml-2 text-lg text-neutral-500">
+          {open ? "−" : "+"}
+        </span>
+      </button>
+      <div
+        id={panelId}
+        className={`grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="pb-brand text-sm text-neutral-600">{children}</div>
+        </div>
+      </div>
+    </div>
   );
 }
