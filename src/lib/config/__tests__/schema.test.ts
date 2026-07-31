@@ -32,7 +32,9 @@ const validConfig = {
   },
   payment: { provider: "billplz" as const },
   support: { chatdaddy: { enabled: false } },
-  features: { cart: false, reviews: false, wishlist: false, inquiryForm: true },
+  // Lockstep with the chain-#7 payNow promotion (report #6 §5a): the fixture
+  // carries the now-required flag; false = the pre-M3 no-payment-UI posture.
+  features: { cart: false, reviews: false, wishlist: false, inquiryForm: true, payNow: false },
   showcase: {
     catalogRouteLabel: "services",
     featuredCount: 3,
@@ -139,6 +141,13 @@ describe("supportSchema / featuresSchema", () => {
     expect(
       featuresSchema.safeParse({ ...validConfig.features, cart: "yes" }).success,
     ).toBe(false);
+  });
+
+  // Chain #7 lockstep (report #6 §5a): payNow is required — a fork must
+  // decide, explicitly, whether payment UI may render; absence is an error.
+  it("rejects a features block missing payNow (no implicit off)", () => {
+    const { payNow: _payNow, ...withoutPayNow } = validConfig.features;
+    expect(featuresSchema.safeParse(withoutPayNow).success).toBe(false);
   });
 });
 

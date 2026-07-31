@@ -42,13 +42,23 @@ export const themeSchema = z.object({
 /* ------------------------------------------------------------------ */
 export const billplzPaymentSchema = z.object({
   provider: z.literal("billplz"),
-  // TODO(M3): finalize Billplz-specific non-secret fields (collection id, etc.)
+  // Resolved (M3): Billplz non-secret surface. Both fields are optional at
+  // the schema level so a fork can select the provider before its dashboard
+  // values exist — absence hides the Pay Now UI and fails at first payment
+  // use with a typed, actionable error, never at build time (G3-compatible;
+  // the M2 schema tests pin `{ provider: "billplz" }` as valid).
+  /** Billplz Collection ID (dashboard → Collections). Non-secret. */
   collectionId: z.string().min(1, '"payment.collectionId" is required for billplz').optional(),
+  /** true → billplz-sandbox.com API, false → billplz.com. Explicit — no
+   *  silent default; unset blocks payment use like a missing secret. */
+  sandbox: z.boolean().optional(),
 });
 
 export const hitpayPaymentSchema = z.object({
   provider: z.literal("hitpay"),
-  // TODO(M3): finalize HitPay-specific non-secret fields (payment methods, etc.)
+  // TODO(post-v1): finalize HitPay-specific non-secret fields — deferred at
+  // M3 because the first shop ships on Billplz (blueprint §8); the provider
+  // stays config-selectable with a NotImplementedError adapter stub.
   paymentMethods: z.array(z.string()).optional(),
 });
 
@@ -77,6 +87,10 @@ export const featuresSchema = z.object({
   reviews: z.boolean(),
   wishlist: z.boolean(),
   inquiryForm: z.boolean(),
+  /** Explicit opt-in for the M3 "Pay Now" flow. Required like every other
+   *  flag — no silent default; false keeps the pre-M3 posture (no payment UI
+   *  renders). Promoted from optional in chain #7 as agreed in report #6 §5. */
+  payNow: z.boolean(),
 });
 
 /* ------------------------------------------------------------------ */

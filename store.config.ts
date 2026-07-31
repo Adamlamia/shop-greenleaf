@@ -25,7 +25,12 @@ export default defineStore({
   // Payments — provider chosen per shop; switching is a config change
   payment: {
     provider: "billplz",
-    // provider-specific fields validated per adapter schema (finalized in M3)
+    // Non-secret Billplz fields (M3). Set collectionId from the Billplz
+    // dashboard (Collections) to enable checkout — until then the Pay Now
+    // UI stays hidden and payment use fails with an actionable error.
+    // collectionId: "your-collection-id",
+    sandbox: true,
+    // Secrets (BILLPLZ_API_KEY, BILLPLZ_X_SIGNATURE_KEY) live in .env only.
   },
 
   // Support — config-gated ChatDaddy embed
@@ -39,6 +44,7 @@ export default defineStore({
     reviews: false,
     wishlist: false,
     inquiryForm: true,
+    payNow: true, // M3 "Pay Now" flow — renders only with complete payment config
   },
 
   // Showcase presentation — catalog route label, landing composition (M2)
