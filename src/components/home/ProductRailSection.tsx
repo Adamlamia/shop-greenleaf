@@ -13,7 +13,7 @@ export interface ProductRailSectionProps {
   heading: string;
   /** Optional "view all" style link beside the heading. */
   headingLink?: { label: string; href: string };
-  /** Product card elements (e.g. the existing @/components/ProductCard). */
+  /** Product card elements (the plp/ProductCard template card). */
   children: ReactNode;
   slideCount: number;
 }

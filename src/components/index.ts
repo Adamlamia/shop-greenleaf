@@ -16,8 +16,3 @@ export * from "./plp";
 export * from "./pdp";
 export * from "./content";
 export * from "./pages";
-// Legacy M2 showcase components — removed later in M4-R3 once routes are
-// remounted on the template pages.
-export { CatalogUnavailable } from "./CatalogUnavailable";
-export { CatalogView } from "./CatalogView";
-export { ProductCard } from "./ProductCard";
