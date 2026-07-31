@@ -30,10 +30,12 @@ export function parseCatalogSort(value: string | undefined): CatalogSort {
     : "newest";
 }
 
-/** Clamps an arbitrary ?page= value into [1, pageCount]. */
+/** Clamps a strict ?page= value into [1, pageCount]. Anything that is not
+ *  purely digits ("2zz", "1.5", "-4") falls back to page 1 — consistent with
+ *  the strict sort param above (M4-R4 defect (e): no parseInt leniency). */
 export function parsePageParam(value: string | undefined, pageCount: number): number {
+  if (value !== undefined && !/^\d+$/.test(value)) return 1;
   const parsed = Number.parseInt(value ?? "1", 10);
-  if (Number.isNaN(parsed)) return 1;
   return Math.min(Math.max(parsed, 1), Math.max(pageCount, 1));
 }
 

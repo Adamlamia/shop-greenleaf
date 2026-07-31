@@ -91,7 +91,10 @@ describe("parsePageParam — clamping", () => {
     ["zero", "0", 5, 1],
     ["negative", "-4", 5, 1],
     ["non-numeric", "zz", 5, 1],
-    ["trailing junk", "2zz", 5, 2],
+    // M4-R5 defect (e) fix: trailing junk no longer parses leniently — the
+    // whole value must be digits, consistent with the strict sort param.
+    ["trailing junk", "2zz", 5, 1],
+    ["decimal", "1.5", 5, 1],
     ["empty catalog (pageCount 0)", "3", 0, 1],
   ])("%s → %s of %s pages yields %s", (_label, value, pageCount, expected) => {
     expect(parsePageParam(value as string | undefined, pageCount as number)).toBe(expected);
