@@ -33,9 +33,17 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",
-      // Coverage is reported for the M2 behavioral surfaces under test —
-      // not for pages/components (covered by build + manual render checks).
+      // Coverage is reported for every behavioral surface under test. M4-R5
+      // widened this to the baseline UI (src/components/**) and the catalog
+      // view mappers (src/lib/catalog/** already covers view.ts); the
+      // resulting numbers are the post-v1 baseline — no threshold imposed.
+      // Note: `test:coverage` runs with --pool=threads --no-file-parallelism —
+      // starting the jsdom suite's worker under v8 instrumentation can exceed
+      // Vitest's fixed 60s pool handshake timeout on Windows; worker threads
+      // avoid the process-spawn cost and the serial run avoids CPU contention
+      // (per-file isolation is unchanged — plain `npm test` stays parallel).
       include: [
+        "src/components/**",
         "src/lib/config/schema.ts",
         "src/lib/config/theme.ts",
         "src/lib/config/fonts.ts",
