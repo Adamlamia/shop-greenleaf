@@ -37,7 +37,7 @@ export default async function HomePage() {
         <p className="max-w-prose text-lg opacity-90">{content.hero.subtitle}</p>
         <Link
           href={`/${catalogRouteLabel}`}
-          className="rounded-brand bg-primary-foreground px-6 py-3 font-semibold text-primary"
+          className="rounded-brand bg-primary-foreground px-6 py-3 font-semibold text-primary transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           {content.hero.ctaLabel}
         </Link>

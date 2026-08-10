@@ -12,7 +12,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
       <button
         type="button"
         onClick={reset}
-        className="rounded-brand bg-primary px-6 py-3 font-semibold text-primary-foreground"
+        className="rounded-brand bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         Try again
       </button>

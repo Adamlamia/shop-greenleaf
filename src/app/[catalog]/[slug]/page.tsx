@@ -79,7 +79,7 @@ export default async function ProductDetailPage({
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-brand p-brand">
-      <Link href={`/${catalog}`} className="text-sm text-primary hover:underline">
+      <Link href={`/${catalog}`} className="text-sm text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         ← Back to all {catalog}
       </Link>
 

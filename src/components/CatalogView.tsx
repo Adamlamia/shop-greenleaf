@@ -18,9 +18,13 @@ export function CatalogView({ products, categories, activeCategorySlug }: Catalo
   const { catalogRouteLabel } = storeConfig.showcase;
 
   const filterClass = (active: boolean) =>
-    active
-      ? "rounded-brand bg-primary px-4 py-2 text-sm text-primary-foreground"
-      : "rounded-brand border border-border px-4 py-2 text-sm hover:border-primary hover:text-primary";
+    [
+      "rounded-brand px-4 py-2 text-sm inline-flex items-center min-h-[44px] transition-colors",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      active
+        ? "bg-primary text-primary-foreground"
+        : "border border-border hover:border-primary hover:text-primary",
+    ].join(" ");
 
   return (
     <div className="flex flex-col gap-brand">

@@ -15,7 +15,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link
       href={`/${catalogRouteLabel}/${product.slug}`}
-      className="group block overflow-hidden rounded-brand border border-border transition-shadow hover:shadow-md"
+      className="group block overflow-hidden rounded-brand border border-border transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <div className="relative aspect-[4/3] bg-muted">
         {cover ? (
@@ -33,7 +33,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       </div>
       <div className="p-brand">
         <p className="text-sm text-muted">{product.category?.name}</p>
-        <h3 className="font-semibold">{product.name}</h3>
+        <h2 className="font-semibold">{product.name}</h2>
         <p className="mt-1 text-primary">{displayPrice(product)}</p>
       </div>
     </Link>
