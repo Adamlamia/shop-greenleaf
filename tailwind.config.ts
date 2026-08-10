@@ -15,6 +15,14 @@ const config: Config = {
         // Resolved from CSS variables injected by src/lib/config/theme.ts
         primary: "var(--color-primary)",
         "primary-foreground": "var(--color-primary-foreground)",
+        secondary: "var(--color-secondary)",
+        accent: "var(--color-accent)",
+        background: "var(--color-background)",
+        foreground: "var(--color-foreground)",
+        muted: "var(--color-muted)",
+        border: "var(--color-border)",
+        destructive: "var(--color-destructive)",
+        ring: "var(--color-ring)",
       },
       borderRadius: {
         brand: "var(--radius-brand)",
