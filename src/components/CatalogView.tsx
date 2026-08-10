@@ -20,7 +20,7 @@ export function CatalogView({ products, categories, activeCategorySlug }: Catalo
   const filterClass = (active: boolean) =>
     active
       ? "rounded-brand bg-primary px-4 py-2 text-sm text-primary-foreground"
-      : "rounded-brand border border-neutral-300 px-4 py-2 text-sm hover:border-primary hover:text-primary";
+      : "rounded-brand border border-border px-4 py-2 text-sm hover:border-primary hover:text-primary";
 
   return (
     <div className="flex flex-col gap-brand">
@@ -42,7 +42,7 @@ export function CatalogView({ products, categories, activeCategorySlug }: Catalo
       {products.length === 0 ? (
         // Empty catalog is a valid state (fresh fork before seeding) — styled
         // message, never a crash.
-        <div className="rounded-brand border border-dashed border-neutral-300 p-brand text-center text-neutral-500">
+        <div className="rounded-brand border border-dashed border-border p-brand text-center text-muted">
           <p className="font-semibold">Nothing here yet</p>
           <p className="mt-1 text-sm">New items are on the way — check back soon.</p>
         </div>

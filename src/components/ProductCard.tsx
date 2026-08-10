@@ -15,9 +15,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link
       href={`/${catalogRouteLabel}/${product.slug}`}
-      className="group block overflow-hidden rounded-brand border border-neutral-200 transition-shadow hover:shadow-md"
+      className="group block overflow-hidden rounded-brand border border-border transition-shadow hover:shadow-md"
     >
-      <div className="relative aspect-[4/3] bg-neutral-100">
+      <div className="relative aspect-[4/3] bg-muted">
         {cover ? (
           // Fork images are SVG/raster files served from /content; SVGs are
           // never optimized by Next, so serve unoptimized. TODO(M4): route
@@ -32,7 +32,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         ) : null}
       </div>
       <div className="p-brand">
-        <p className="text-sm text-neutral-500">{product.category?.name}</p>
+        <p className="text-sm text-muted">{product.category?.name}</p>
         <h3 className="font-semibold">{product.name}</h3>
         <p className="mt-1 text-primary">{displayPrice(product)}</p>
       </div>

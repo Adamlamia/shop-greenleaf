@@ -56,9 +56,9 @@ export default async function HomePage() {
 
       {/* Marketing sections — from content/landing.json */}
       {content.sections.map((section) => (
-        <section key={section.heading} className="rounded-brand border border-neutral-200 p-brand">
+        <section key={section.heading} className="rounded-brand border border-border p-brand">
           <h2 className="text-2xl font-semibold text-primary">{section.heading}</h2>
-          <p className="mt-2 max-w-prose text-neutral-600">{section.body}</p>
+          <p className="mt-2 max-w-prose text-foreground">{section.body}</p>
         </section>
       ))}
 
@@ -68,7 +68,7 @@ export default async function HomePage() {
         {featured === null ? (
           <CatalogUnavailable />
         ) : featured.length === 0 ? (
-          <p className="text-neutral-500">Nothing featured yet — check back soon.</p>
+          <p className="text-muted">Nothing featured yet — check back soon.</p>
         ) : (
           <div className="grid grid-cols-1 gap-brand sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((product) => (
