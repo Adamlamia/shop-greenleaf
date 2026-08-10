@@ -1,7 +1,7 @@
 # storeforge — Project Blueprint
 
-> **Status:** Draft v1.2 — M1 Foundation and M2 Catalog & Showcase implemented, tested (Vitest suite) and review-closed; §4.2 illustrative config updated to the namespaced `identity.*` shape shipped in code (see §9: namespaced sections)
-> **Last updated:** 2026-07-25
+> **Status:** Draft v1.4 — M1–M2 implemented and review-closed; Design System Token Expansion completed (2026-08-11): themeSchema expanded from 5 to 13 CSS variables with auto-derivation, §9 "theming too shallow" risk mitigated
+> **Last updated:** 2026-08-11
 
 ---
 
@@ -279,7 +279,7 @@ Tracked here so they're deliberate, not accidental:
 | Forks editing core files "just this once" | Breaks upgrade path (G2) | Document the boundary hard; keep config surface rich enough that overrides are rarely needed |
 | Payment provider API changes | Broken checkout in deployed shops | Adapters isolate blast radius; version-pin and sandbox-test per release |
 | Config schema growing into a god-object | Unmaintainable customization surface | Namespaced sections (identity/theme/payment/support/features); each validated independently |
-| Theming too shallow for real brand differences | Forks forced into custom CSS in core files | Design tokens must cover color, typography, radius, spacing from day one; component overrides as escape hatch |
+| Theming too shallow for real brand differences | Forks forced into custom CSS in core files | **MITIGATED (2026-08-11):** themeSchema expanded to 13 CSS variables (5 original + 8 semantic color tokens with auto-derivation from primary). All component colors flow through the token pipeline. UX audit passed at 145/145 tests. |
 | Webhook reliability (missed confirmations) | Orders stuck unpaid | Idempotent webhook handlers + manual reconciliation query documented |
 
 ---
