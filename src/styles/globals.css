@@ -13,6 +13,14 @@
  * src/lib/config/fonts.ts, and tailwind.config.ts exactly:
  *   --color-primary              brand primary color
  *   --color-primary-foreground   contrast color on primary surfaces
+ *   --color-secondary            secondary brand color (derived from primary if unset)
+ *   --color-accent               accent/CTA color (derived from primary if unset)
+ *   --color-background           page background (derived from primary if unset)
+ *   --color-foreground           default body text (derived from primary if unset)
+ *   --color-muted                muted/secondary text & subtle backgrounds
+ *   --color-border               default borders (derived from primary if unset)
+ *   --color-destructive          error/destructive actions (fixed #DC2626 if unset)
+ *   --color-ring                 focus ring color (same as primary if unset)
  *   --radius-brand               brand border radius
  *   --font-brand                 brand font family (next/font pipeline)
  *   --spacing-brand              brand spacing/rhythm unit
