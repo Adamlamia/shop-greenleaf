@@ -4,7 +4,8 @@
     "title": "Spaces that feel brand new",
     "subtitle": "Professional home and office services, booked in minutes. Trusted teams, transparent pricing, spotless results.",
     "ctaLabel": "Browse our services",
-    "image": "hero.svg"
+    "image": "hero.svg",
+    "eyebrow": "Serving Klang Valley since 2020"
   },
   "sections": [
     {
@@ -15,5 +16,87 @@
       "heading": "How it works",
       "body": "Pick a service, tell us about your space, and choose a time that suits you. We handle the rest — confirmation, reminders, and follow-up included."
     }
-  ]
+  ],
+  "valueProps": [
+    {
+      "icon": "sanitization.svg",
+      "title": "Hospital-grade products",
+      "body": "Every kit is stocked with certified, family-safe cleaning agents."
+    },
+    {
+      "icon": "deep-cleaning.svg",
+      "title": "Trained specialists",
+      "body": "Background-checked teams with at least two years on the job."
+    },
+    {
+      "icon": "facility-plan.svg",
+      "title": "Flexible scheduling",
+      "body": "One-off visits or recurring plans — reschedule up to 24 hours before."
+    },
+    {
+      "icon": "office-cleaning.svg",
+      "title": "Satisfaction guarantee",
+      "body": "Not happy with a visit? We come back and make it right, free."
+    }
+  ],
+  "editorialBlocks": [
+    {
+      "image": "deep-cleaning.svg",
+      "eyebrow": "Our approach",
+      "heading": "Deep cleaning, done methodically",
+      "body": "We work room by room with a documented checklist, so nothing gets skipped and every visit is consistent — whether it's your first booking or your fiftieth.",
+      "ctaLabel": "See deep cleaning",
+      "ctaHref": "/services/deep-cleaning",
+      "mediaSide": "left"
+    },
+    {
+      "image": "office-cleaning.svg",
+      "eyebrow": "For businesses",
+      "heading": "Keep your workplace client-ready",
+      "body": "Quiet after-hours crews, consumables restocking, and a single monthly invoice. Offices, clinics, and studios across the city trust us with their space.",
+      "ctaLabel": "Explore office solutions",
+      "ctaHref": "/services/c/office-solutions",
+      "mediaSide": "right"
+    }
+  ],
+  "pressQuotes": [
+    {
+      "outlet": "City Living Weekly",
+      "quote": "The most dependable home-services booking we tested this year."
+    },
+    {
+      "outlet": "Urban Home Guide",
+      "quote": "Transparent pricing and teams that actually arrive on time."
+    },
+    {
+      "outlet": "Workplace Today",
+      "quote": "A quiet upgrade for any office that cares about first impressions."
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "The team transformed our apartment before we moved in. Every cabinet, every corner — spotless.",
+      "name": "Amelia T.",
+      "rating": 5,
+      "productLabel": "Move-In / Move-Out Cleaning"
+    },
+    {
+      "quote": "Booked a sofa clean on Tuesday, done by Thursday. The fabric looks two years younger.",
+      "name": "Daniel K.",
+      "rating": 4,
+      "productLabel": "Sofa & Upholstery Care"
+    },
+    {
+      "quote": "Our office plan just works — the crew comes after hours and the place is fresh every morning.",
+      "name": "Priya R.",
+      "rating": 5,
+      "productLabel": "Facility Care Plan"
+    }
+  ],
+  "closingBanner": {
+    "image": "hero.svg",
+    "headline": "Ready for a fresher space?",
+    "ctaLabel": "Browse our services",
+    "ctaHref": "/services"
+  }
 }

@@ -4,4 +4,15 @@
 //     (text-primary, rounded-brand, font-brand) — never hardcoded brand values
 //   - no brand strings — identity text flows from store.config.ts or /content
 //   - feature-flagged modules check storeConfig.features before rendering
-export {};
+// M4 baseline template — structure scaffolded from the Polywood reference
+// teardown (docs/reference/polywood/POLYWOOD_SKELETON.md) filtered by the
+// human scope adjudication. All display data arrives via props prepared by
+// routes/config.
+export * from "./types";
+export * from "./primitives";
+export * from "./layout";
+export * from "./home";
+export * from "./plp";
+export * from "./pdp";
+export * from "./content";
+export * from "./pages";

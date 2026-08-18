@@ -43,7 +43,11 @@ export default defineStore({
 
   // Support — config-gated ChatDaddy embed
   support: {
-    chatdaddy: { enabled: true },
+    // Enable together with widgetId (non-secret, from the ChatDaddy
+    // dashboard) to activate the chat launcher. Enabling without a widgetId
+    // fails config validation loudly (M4-R5 defect fix).
+    chatdaddy: { enabled: false },
+    // chatdaddy: { enabled: true, widgetId: "your-widget-id" },
   },
 
   // Feature flags — one codebase, minimal boutique → full store
@@ -60,5 +64,60 @@ export default defineStore({
     catalogRouteLabel: "services",
     featuredCount: 3,
     landingContentFile: "landing.json",
+  },
+
+  // Template layout slots (M4) — header/footer chrome for the baseline UI.
+  // Every slot is optional: delete a block and the UI section collapses.
+  template: {
+    header: {
+      announcement: {
+        message: "Mid-year special — 10% off first bookings",
+        href: "/services",
+      },
+      // No logo asset ships with the sample shop — the header falls back
+      // to the identity.name wordmark. Forks add:
+      // logo: { src: "/api/content-images/logo.svg", alt: "Shop name", width: 160, height: 40 },
+      utilityLinks: [
+        { label: "About us", href: "/about" },
+        { label: "All services", href: "/services" },
+      ],
+    },
+    footer: {
+      groups: [
+        {
+          title: "Services",
+          links: [
+            { label: "Home cleaning", href: "/services/c/home-cleaning" },
+            { label: "Office solutions", href: "/services/c/office-solutions" },
+            { label: "All services", href: "/services" },
+          ],
+        },
+        {
+          title: "Company",
+          links: [
+            { label: "About us", href: "/about" },
+            { label: "Home", href: "/" },
+          ],
+        },
+        {
+          title: "Support",
+          links: [
+            { label: "Booking help", href: "/about#how-it-works" },
+            { label: "Service areas", href: "/about#coverage" },
+          ],
+        },
+      ],
+      social: [
+        { network: "Facebook", href: "https://facebook.com/example" },
+        { network: "Instagram", href: "https://instagram.com/example" },
+        { network: "WhatsApp", href: "https://wa.me/60123456789" },
+      ],
+      legalLinks: [
+        { label: "Privacy policy", href: "/about#privacy" },
+        { label: "Terms of service", href: "/about#terms" },
+      ],
+      phone: "+60 3-1234 5678",
+      legalText: "© 2026 Aurora Services. All rights reserved.",
+    },
   },
 });
