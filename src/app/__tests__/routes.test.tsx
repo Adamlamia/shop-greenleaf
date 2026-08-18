@@ -58,6 +58,7 @@ vi.mock("@/lib/config", () => ({
   storeConfig: {
     identity: { locale: "en-MY", currency: "MYR" },
     showcase: { catalogRouteLabel: "zzcatalog", featuredCount: 2 },
+    features: { inquiryForm: true },
   },
 }));
 

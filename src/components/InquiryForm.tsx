@@ -1,10 +1,10 @@
 // CORE — do not edit in forks.
 // Inquiry form (M4 Integrations) — "Request quote" / contact submission.
 // Gated by features.inquiryForm. Writes to Prisma Inquiry model.
-// R1: presentational stub — R2 wires the server action.
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { submitInquiry } from "@/app/[catalog]/inquiry-action";
 
 export interface InquiryFormProps {
   productSlug?: string;
@@ -16,16 +16,21 @@ export function InquiryForm({ productSlug, productName }: InquiryFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // R2: replace with server action call
     setStatus("submitting");
-    void productSlug;
-    void productName;
-    // Placeholder — R2 implements the actual submission
-    setStatus("idle");
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const result = await submitInquiry(formData);
+    if (result.ok) {
+      setStatus("success");
+      form.reset();
+    } else {
+      setStatus("error");
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" data-testid="inquiry-form">
+      {productSlug && <input type="hidden" name="productSlug" value={productSlug} />}
       <div>
         <label htmlFor="inquiry-name" className="block text-sm font-medium">
           Name

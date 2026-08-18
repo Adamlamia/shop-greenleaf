@@ -9,6 +9,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { InquiryForm } from "@/components/InquiryForm";
 import { ProductCard } from "@/components/plp/ProductCard";
 import { ProductDetailTemplate } from "@/components/pages";
 import {
@@ -123,12 +124,15 @@ export default async function ProductDetailPage({
         trustBadges: [],
         /* Pay Now (M3) — explicit feature opt-in + payable item + complete
            payment config; otherwise no payment UI renders at all.
-           TODO(M4): inquiry form for showcase-only items. */
+           Inquiry form (M4) — shown for showcase-only items or when Pay Now
+           is unavailable, gated by features.inquiryForm. */
         ctaSlot: isPayNowAvailable(product) ? (
           <PayNowForm
             action={createOrderAction.bind(null, product.slug)}
             priceLabel={displayPrice(product)}
           />
+        ) : storeConfig.features.inquiryForm ? (
+          <InquiryForm productSlug={product.slug} productName={product.name} />
         ) : null,
       }}
       accordions={{
