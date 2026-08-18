@@ -15,8 +15,16 @@ export default defineStore({
 
   // Theming (design tokens → CSS variables → Tailwind)
   theme: {
-    primary: "#7c3aed",
-    primaryForeground: "#ffffff",
+    primary: "#1E40AF",
+    primaryForeground: "#FFFFFF",
+    secondary: "#3B82F6",
+    accent: "#EA580C",
+    background: "#EFF6FF",
+    foreground: "#1E3A8A",
+    muted: "#E9EEF6",
+    border: "#BFDBFE",
+    destructive: "#DC2626",
+    ring: "#1E40AF",
     radius: "0.5rem",
     font: "Inter",
     spacing: "1.5rem",

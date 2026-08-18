@@ -29,6 +29,16 @@ export const themeSchema = z.object({
   primary: hexColor("theme.primary"),
   /** Contrast color rendered on top of primary surfaces (M2 token). */
   primaryForeground: hexColor("theme.primaryForeground"),
+  // Optional semantic color tokens — auto-derived from primary when absent
+  // (theme.ts: deriveTokenFromPrimary). Forks override for full palette control.
+  secondary: hexColor("theme.secondary").optional(),
+  accent: hexColor("theme.accent").optional(),
+  background: hexColor("theme.background").optional(),
+  foreground: hexColor("theme.foreground").optional(),
+  muted: hexColor("theme.muted").optional(),
+  border: hexColor("theme.border").optional(),
+  destructive: hexColor("theme.destructive").optional(),
+  ring: hexColor("theme.ring").optional(),
   radius: z.string().min(1, '"theme.radius" is required (e.g. "0.5rem")'),
   font: z.string().min(1, '"theme.font" is required (e.g. "Inter")'),
   /** Base brand spacing unit — drives section/grid rhythm (§9 coverage). */

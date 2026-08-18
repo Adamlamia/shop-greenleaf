@@ -79,13 +79,13 @@ export default async function ProductDetailPage({
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-brand p-brand">
-      <Link href={`/${catalog}`} className="text-sm text-primary hover:underline">
+      <Link href={`/${catalog}`} className="text-sm text-primary transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         ← Back to all {catalog}
       </Link>
 
       {/* Gallery */}
       {cover ? (
-        <div className="relative aspect-[4/3] overflow-hidden rounded-brand bg-neutral-100">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-brand bg-muted">
           <Image
             src={contentImageUrl(cover)}
             alt={product.name}
@@ -98,7 +98,7 @@ export default async function ProductDetailPage({
       {rest.length > 0 ? (
         <div className="grid grid-cols-3 gap-brand sm:grid-cols-4">
           {rest.map((image) => (
-            <div key={image} className="relative aspect-square overflow-hidden rounded-brand bg-neutral-100">
+            <div key={image} className="relative aspect-square overflow-hidden rounded-brand bg-muted">
               <Image
                 src={contentImageUrl(image)}
                 alt=""
@@ -113,11 +113,11 @@ export default async function ProductDetailPage({
 
       <div className="flex flex-col gap-2">
         {product.category ? (
-          <p className="text-sm text-neutral-500">{product.category.name}</p>
+          <p className="text-sm text-muted">{product.category.name}</p>
         ) : null}
         <h1 className="text-3xl font-bold">{product.name}</h1>
         <p className="text-2xl font-semibold text-primary">{displayPrice(product)}</p>
-        <p className="mt-2 max-w-prose whitespace-pre-line text-neutral-600">
+        <p className="mt-2 max-w-prose whitespace-pre-line text-foreground">
           {product.description}
         </p>
       </div>

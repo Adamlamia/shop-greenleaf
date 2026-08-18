@@ -91,6 +91,103 @@ describe("themeSchema", () => {
   });
 });
 
+describe("themeSchema — backward compatibility with optional tokens", () => {
+  const minimalTheme = {
+    primary: "#7c3aed",
+    primaryForeground: "#ffffff",
+    radius: "0.5rem",
+    font: "Inter",
+    spacing: "1.5rem",
+  };
+
+  it("config with ONLY the original 5 fields still validates", () => {
+    const result = themeSchema.safeParse(minimalTheme);
+    expect(result.success).toBe(true);
+  });
+
+  it("config with some optional fields present validates", () => {
+    const partialOptional = {
+      ...minimalTheme,
+      secondary: "#3B82F6",
+      accent: "#EA580C",
+    };
+    const result = themeSchema.safeParse(partialOptional);
+    expect(result.success).toBe(true);
+  });
+
+  it("config with all fields present validates", () => {
+    const allFields = {
+      ...minimalTheme,
+      secondary: "#3B82F6",
+      accent: "#EA580C",
+      background: "#EFF6FF",
+      foreground: "#1E3A8A",
+      muted: "#E9EEF6",
+      border: "#BFDBFE",
+      destructive: "#DC2626",
+      ring: "#1E40AF",
+    };
+    const result = themeSchema.safeParse(allFields);
+    expect(result.success).toBe(true);
+  });
+
+  it("missing required field 'primary' fails with readable error", () => {
+    const { primary: _omitted, ...rest } = minimalTheme;
+    const result = themeSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      // Zod reports missing required fields
+      expect(result.error.issues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("missing required field 'primaryForeground' fails with readable error", () => {
+    const { primaryForeground: _omitted, ...rest } = minimalTheme;
+    const result = themeSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("missing required field 'radius' fails with readable error", () => {
+    const { radius: _omitted, ...rest } = minimalTheme;
+    const result = themeSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("missing required field 'font' fails with readable error", () => {
+    const { font: _omitted, ...rest } = minimalTheme;
+    const result = themeSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("missing required field 'spacing' fails with readable error", () => {
+    const { spacing: _omitted, ...rest } = minimalTheme;
+    const result = themeSchema.safeParse(rest);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("invalid hex in optional field fails validation", () => {
+    const invalid = { ...minimalTheme, secondary: "not-a-color" };
+    const result = themeSchema.safeParse(invalid);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const messages = result.error.issues.map((i) => i.message);
+      expect(messages.some((m) => m.includes("secondary"))).toBe(true);
+    }
+  });
+});
+
 describe("paymentSchema (discriminated union)", () => {
   it("accepts each known provider", () => {
     expect(paymentSchema.safeParse({ provider: "billplz" }).success).toBe(true);
