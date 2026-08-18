@@ -24,9 +24,9 @@ export async function submitInquiry(formData: FormData): Promise<InquiryResult> 
   const raw = {
     name: formData.get("name"),
     email: formData.get("email"),
-    phone: formData.get("phone"),
+    phone: formData.get("phone") ?? undefined, // coerce null → undefined
     message: formData.get("message"),
-    productSlug: formData.get("productSlug"),
+    productSlug: formData.get("productSlug") ?? undefined, // coerce null → undefined
   };
 
   const parsed = inquiryInputSchema.safeParse(raw);

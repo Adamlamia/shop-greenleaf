@@ -93,17 +93,26 @@ describe("submitInquiry — Zod validation", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("returns { ok: false } when phone is not provided at all (null from FormData)", async () => {
+  it("succeeds when phone is not provided at all (null coerced to undefined)", async () => {
     // When phone is absent from FormData, formData.get("phone") returns null.
-    // The Zod schema accepts string | undefined | "" but not null, so this
-    // fails validation. This documents the actual behavior.
+    // The server action coerces null → undefined so the Zod optional schema accepts it.
     const fd = new FormData();
     fd.append("name", "Zzname");
     fd.append("email", "zz@example.com");
     fd.append("message", "Zzmessage");
     fd.append("productSlug", "");
     const result = await submitInquiry(fd);
-    expect(result.ok).toBe(false);
+    expect(result.ok).toBe(true);
+  });
+
+  it("succeeds when productSlug is not provided at all (null coerced to undefined)", async () => {
+    const fd = new FormData();
+    fd.append("name", "Zzname");
+    fd.append("email", "zz@example.com");
+    fd.append("message", "Zzmessage");
+    // productSlug intentionally omitted
+    const result = await submitInquiry(fd);
+    expect(result.ok).toBe(true);
   });
 });
 
