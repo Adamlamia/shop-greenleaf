@@ -26,6 +26,12 @@ export const metadata: Metadata = {
     template: `%s — ${storeConfig.identity.name}`,
   },
   description: storeConfig.identity.description,
+  openGraph: {
+    siteName: storeConfig.identity.name,
+    ...(storeConfig.identity.ogImage ? {
+      images: [{ url: storeConfig.identity.ogImage }],
+    } : {}),
+  },
 };
 
 const brandFont = resolveBrandFont(storeConfig.theme.font);
