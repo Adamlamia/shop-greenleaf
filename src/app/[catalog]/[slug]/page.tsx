@@ -20,6 +20,10 @@ import {
 import { storeConfig } from "@/lib/config";
 import { contentImageUrl } from "@/lib/content";
 import { displayPrice } from "@/lib/format";
+import { isPayNowAvailable } from "@/lib/payments";
+
+import { createOrderAction } from "./actions";
+import { PayNowForm } from "./PayNowForm";
 
 // ISR: detail pages are the blueprint's canonical ISR case — static speed,
 // catalog updates picked up within 300s without a rebuild.
@@ -122,8 +126,15 @@ export default async function ProductDetailPage({
         </p>
       </div>
 
-      {/* TODO(M3): "Pay Now" entry point (PaymentProvider flow) behind
-          feature flags. TODO(M4): inquiry form for showcase-only items. */}
+      {/* Pay Now (M3) — explicit feature opt-in + payable item + complete
+          payment config; otherwise no payment UI renders at all.
+          TODO(M4): inquiry form for showcase-only items. */}
+      {isPayNowAvailable(product) ? (
+        <PayNowForm
+          action={createOrderAction.bind(null, product.slug)}
+          priceLabel={displayPrice(product)}
+        />
+      ) : null}
     </main>
   );
 }

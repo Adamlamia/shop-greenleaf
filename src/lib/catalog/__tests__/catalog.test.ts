@@ -11,7 +11,16 @@ const prismaMock = vi.hoisted(() => ({
   product: { findMany: vi.fn(), findFirst: vi.fn() },
 }));
 
+// Structured logger mocked at the module boundary — the single logging hook
+// since chain #7 collapsed the legacy console.error (report #6 §5b).
+const loggerMock = vi.hoisted(() => ({
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn(),
+}));
+
 vi.mock("@/lib/db", () => ({ prisma: prismaMock }));
+vi.mock("@/lib/log", () => ({ logger: loggerMock }));
 
 import {
   CatalogUnavailableError,
@@ -33,11 +42,13 @@ let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // Silence + capture the server-side logging hook.
+  // Regression guard for the chain-#7 collapse: the catalog layer must not
+  // write through console.* anymore — only the structured logger.
   consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
+  expect(consoleErrorSpy).not.toHaveBeenCalled();
   consoleErrorSpy.mockRestore();
 });
 
@@ -128,19 +139,22 @@ describe("withCatalog sanitization (via public queries)", () => {
     expect(caught?.message).not.toContain("5432");
   });
 
-  it("invokes the server-side logging hook on failure", async () => {
+  it("invokes the structured logging hook on failure", async () => {
     prismaMock.product.findMany.mockRejectedValue(DRIVER_ERROR);
     await expect(getProducts()).rejects.toBeInstanceOf(CatalogUnavailableError);
-    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
-    expect(consoleErrorSpy).toHaveBeenCalledWith(
-      "[catalog] query failed:",
-      DRIVER_ERROR.message,
-    );
+    // Rewritten in chain #7 (report #6 §5b): the pinned console.error call
+    // collapsed into the structured line — same single-call guarantee.
+    expect(loggerMock.error).toHaveBeenCalledTimes(1);
+    expect(loggerMock.error).toHaveBeenCalledWith("catalog.query_failed", {
+      message: DRIVER_ERROR.message,
+    });
   });
 
   it("sanitizes non-Error throwables too", async () => {
     prismaMock.category.findMany.mockRejectedValue("raw string failure");
     await expect(getCategories()).rejects.toBeInstanceOf(CatalogUnavailableError);
-    expect(consoleErrorSpy).toHaveBeenCalledWith("[catalog] query failed:", "raw string failure");
+    expect(loggerMock.error).toHaveBeenCalledWith("catalog.query_failed", {
+      message: "raw string failure",
+    });
   });
 });

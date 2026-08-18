@@ -27,7 +27,10 @@ export type OrderInput = z.infer<typeof orderInputSchema>;
 
 /** Normalized outcome of a verified provider webhook. */
 export const paymentResultSchema = z.object({
-  orderId: z.string().min(1),
+  /** Local order id when the provider echoes it. Billplz callbacks do NOT
+   *  echo merchant references (verified against the v3 docs, M3), so
+   *  correlation happens via the unique providerRef instead. */
+  orderId: z.string().min(1).optional(),
   /** Provider-side reference (bill id / payment request id). */
   providerRef: z.string().min(1),
   status: z.enum(["PAID", "FAILED", "PENDING"]),
@@ -41,8 +44,11 @@ export type PaymentResult = z.infer<typeof paymentResultSchema>;
 /* ------------------------------------------------------------------ */
 
 export interface PaymentProvider {
-  /** Creates a payment at the gateway and returns the hosted-page URL. */
-  createPayment(order: OrderInput): Promise<{ redirectUrl: string }>;
+  /** Creates a payment at the gateway; returns the hosted-page URL plus the
+   *  provider-side reference (bill id / payment request id) — the order flow
+   *  persists that reference so webhooks can correlate (M3: Billplz callbacks
+   *  echo no merchant reference, so providerRef is the only join key). */
+  createPayment(order: OrderInput): Promise<{ redirectUrl: string; providerRef: string }>;
   /** Verifies webhook authenticity and normalizes the payload. */
   verifyWebhook(request: Request): Promise<PaymentResult>;
 }
@@ -52,5 +58,35 @@ export class NotImplementedError extends Error {
   constructor(what: string) {
     super(`${what} is not implemented yet (scheduled for M3).`);
     this.name = "NotImplementedError";
+  }
+}
+
+/** Missing payment config/secrets, surfaced at first payment use — never at
+ *  build time. The message is actionable (names the exact missing keys) and
+ *  is for server logs only; callers show users a generic failure. */
+export class PaymentConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PaymentConfigError";
+  }
+}
+
+/** Webhook/redirect signature verification failed. Deliberately detail-free:
+ *  routes translate this to a generic 401 without leaking why. */
+export class WebhookVerificationError extends Error {
+  constructor(message = "Webhook signature verification failed.") {
+    super(message);
+    this.name = "WebhookVerificationError";
+  }
+}
+
+/** Gateway API call failed. Carries the HTTP status only — never the request
+ *  body, auth material, or raw gateway response. */
+export class PaymentGatewayError extends Error {
+  readonly status: number;
+  constructor(provider: string, status: number) {
+    super(`${provider} API call failed with HTTP ${status}.`);
+    this.name = "PaymentGatewayError";
+    this.status = status;
   }
 }
