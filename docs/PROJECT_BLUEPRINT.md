@@ -62,6 +62,7 @@ Every site generated from storeforge is primarily a **product / service showcase
 | Config validation | **Zod** | `store.config.ts` validated at build time — misconfiguration fails loudly, early |
 | Client state | **Zustand** (or React Context) | Lightweight cart/UI state |
 | ORM / DB | **Prisma + PostgreSQL** | Self-contained per shop; consistent with our other projects |
+| DB hosting | **Neon** (deployed envs) / **local PostgreSQL** (dev) | Serverless Postgres per fork; pooled connections fit Vercel serverless; DB branching mirrors GitHub Flow (see §5.1) |
 | Testing | **Vitest** (+ `@vitest/coverage-v8`) | Decided at M2 test round: deterministic unit suite, boundary mocks only, passes with the DB down — CI never needs Postgres |
 | Payments | **Billplz / HitPay adapters** | Redirect + webhook pattern; per-shop selection via config |
 | Support | **ChatDaddy embed** | Config-gated third-party script |
@@ -211,10 +212,48 @@ How a new shop comes to life — the workflow this template optimizes for:
 2. **Configure** — edit `store.config.ts` (name, theme, currency, payment provider, features).
 3. **Content** — swap `/content` assets and seed the catalog (products/services).
 4. **Secrets** — fill `.env` (database URL, Billplz/HitPay keys, ChatDaddy ID).
-5. **Deploy** — standalone deployment (Vercel/Netlify/Docker) + provisioned Postgres.
+5. **Deploy** — standalone deployment (Vercel assumed) + a dedicated **Neon project** for this shop (any Postgres host also works — see §5.1).
 6. **Upgrade later** — `git merge upstream/main` pulls template improvements; stays clean because the fork only touched config/content/seed/env.
 
 **Target: a new shop live in hours, not days.**
+
+### 5.1 Environments & database strategy (per fork)
+
+One codebase, one migration history — environments are separated purely by
+environment variables (`DATABASE_URL` et al.), never by env-specific code.
+
+| Environment | App deployment | Database | Purpose |
+|---|---|---|---|
+| **Dev** | `localhost:3000` | Local PostgreSQL (Docker) | Day-to-day coding; free `prisma migrate dev` / `migrate reset`; works offline |
+| **Preview / SIM** | Vercel Preview (per feature branch) | Neon — shared SIM project *(start here)* or per-branch Neon DB branch *(later)* | Publicly reachable URL for real gateway callbacks (Billplz sandbox webhooks); rehearse migrations before prod |
+| **Prod** | Vercel Production (`main`) | Neon main branch | Live shop |
+
+**Branching model (GitHub Flow):** `main` is always deployable and maps to
+Prod. Features develop on `feature/*` branches against local Postgres; each
+pushed branch gets a Vercel Preview wired to the SIM database. Merge to
+`main` releases to Prod.
+
+**Migration lifecycle** — the same migration file is promoted through all
+three databases, so by the time it reaches Prod it has already executed twice:
+
+```
+Dev:      prisma migrate dev      → authors + tests the migration locally
+SIM:      prisma migrate deploy   → applies it to the Neon SIM database
+Prod:     prisma migrate deploy   → applies the identical file to Neon main
+```
+
+**Neon connection rules (serverless):**
+- Use Neon's **pooled** connection string (`-pooler` host) for the app's
+  `DATABASE_URL` — Vercel serverless functions exhaust direct connections.
+- Use the **direct** (non-pooled) string for `prisma migrate deploy`
+  (Prisma's `directUrl` field).
+- Neon URLs include `sslmode=require` — keep it.
+- Experimental migrations never run against Prod; only vetted files that
+  survived Dev and SIM reach Neon main via `migrate deploy`.
+
+Upgrade path (deliberate, not required for v1): adopt the Neon–Vercel
+integration so every feature branch gets an isolated copy-on-write DB branch of
+Prod, replacing the shared SIM database.
 
 ---
 
@@ -264,10 +303,11 @@ Tracked here so they're deliberate, not accidental:
 
 | Decision | Status | Notes |
 |---|---|---|
-| Payment gateway per first shop | **Open** — Billplz (stakeholder) vs HitPay (suggestion) | Adapter design makes this safely deferrable; recommend deciding by M3 sandbox testing |
+| Payment gateway per first shop | **Resolved (M3)** — Billplz (stakeholder decision) | Shipped in M3: Billplz adapter implements the full create-bill → hosted checkout → X Signature webhook flow; HitPay is deferred post-v1 as a config-selectable `NotImplementedError` stub, so switching remains a config + adapter change |
 | Catalog authoring: DB-only vs file-based (MDX/JSON) content | **Resolved (M2)** — DB via `prisma/seed.ts`; landing copy stays file-based in `/content` (JSON) | Shipped in M2: catalog rows seed the DB, marketing copy lives in `content/landing.json` — both inside the fork boundary |
 | Cart as v1 feature or flag-off by default | Leaning flag-off | Showcase-first shops likely need "Pay Now"/"Request Quote" more than a cart |
 | Hosting target for first deployment | Open | Vercel assumed; any Node/Docker host works |
+| Database hosting for deployed environments | **Resolved (M3+)** — Neon serverless PostgreSQL, one project per fork | Local PostgreSQL stays for dev; Preview/SIM + Prod run on Neon with pooled connections (§5.1). Plain-Postgres hosts remain supported since the surface is just `DATABASE_URL` |
 | Admin interface for catalog edits | Deferred | Seed scripts + Prisma Studio may suffice for v1 |
 
 ---
@@ -281,6 +321,7 @@ Tracked here so they're deliberate, not accidental:
 | Config schema growing into a god-object | Unmaintainable customization surface | Namespaced sections (identity/theme/payment/support/features); each validated independently |
 | Theming too shallow for real brand differences | Forks forced into custom CSS in core files | **MITIGATED (2026-08-11):** themeSchema expanded to 13 CSS variables (5 original + 8 semantic color tokens with auto-derivation from primary). All component colors flow through the token pipeline. UX audit passed at 145/145 tests. |
 | Webhook reliability (missed confirmations) | Orders stuck unpaid | Idempotent webhook handlers + manual reconciliation query documented |
+| Serverless connection exhaustion (Vercel × Postgres) | Intermittent `too many connections` errors in prod | Neon pooled connection string for the app; direct URL reserved for migrations (§5.1) |
 
 ---
 

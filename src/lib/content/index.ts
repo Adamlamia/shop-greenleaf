@@ -24,6 +24,8 @@ export const landingContentSchema = z.object({
     ctaLabel: z.string().min(1, '"hero.ctaLabel" is required'),
     /** Optional image file name inside content/images/. */
     image: z.string().optional(),
+    /** Optional eyebrow/badge line above the headline (M4 template). */
+    eyebrow: z.string().optional(),
   }),
   sections: z.array(
     z.object({
@@ -31,6 +33,66 @@ export const landingContentSchema = z.object({
       body: z.string().min(1, '"sections[].body" is required'),
     }),
   ),
+  /* ---------------- M4 template slots — all optional so pre-M4 landing
+     files validate unchanged; an absent slot collapses its section. ---- */
+  /** Value-prop strip items (icon file in content/images/ + copy). */
+  valueProps: z
+    .array(
+      z.object({
+        icon: z.string().optional(),
+        title: z.string().min(1, '"valueProps[].title" is required'),
+        body: z.string().min(1, '"valueProps[].body" is required'),
+      }),
+    )
+    .optional(),
+  /** Editorial split blocks (image + copy, alternating media side). */
+  editorialBlocks: z
+    .array(
+      z.object({
+        image: z.string().optional(),
+        eyebrow: z.string().optional(),
+        heading: z.string().min(1, '"editorialBlocks[].heading" is required'),
+        body: z.string().min(1, '"editorialBlocks[].body" is required'),
+        ctaLabel: z.string().optional(),
+        ctaHref: z.string().optional(),
+        mediaSide: z.enum(["left", "right"]).optional(),
+      }),
+    )
+    .optional(),
+  /** Press quote row (optional section — outlet + quote per entry). */
+  pressQuotes: z
+    .array(
+      z.object({
+        outlet: z.string().min(1, '"pressQuotes[].outlet" is required'),
+        quote: z.string().min(1, '"pressQuotes[].quote" is required'),
+      }),
+    )
+    .optional(),
+  /** Static testimonials (scope adjudication: replace the review-backed
+   *  carousel — no review system ships). */
+  testimonials: z
+    .array(
+      z.object({
+        quote: z.string().min(1, '"testimonials[].quote" is required'),
+        name: z.string().min(1, '"testimonials[].name" is required'),
+        rating: z
+          .number()
+          .min(0, '"testimonials[].rating" must be between 0 and 5')
+          .max(5, '"testimonials[].rating" must be between 0 and 5')
+          .optional(),
+        productLabel: z.string().optional(),
+      }),
+    )
+    .optional(),
+  /** Closing full-bleed banner above the footer. */
+  closingBanner: z
+    .object({
+      image: z.string().optional(),
+      headline: z.string().min(1, '"closingBanner.headline" is required'),
+      ctaLabel: z.string().optional(),
+      ctaHref: z.string().optional(),
+    })
+    .optional(),
 });
 export type LandingContent = z.infer<typeof landingContentSchema>;
 

@@ -9,6 +9,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
+import { logger } from "@/lib/log";
 
 /** Sanitized failure signal — safe to branch on in pages. */
 export class CatalogUnavailableError extends Error {
@@ -22,9 +23,11 @@ async function withCatalog<T>(query: () => Promise<T>): Promise<T> {
   try {
     return await query();
   } catch (error) {
-    // Server-side only; never reaches the client response.
-    // TODO(M3): replace with structured logging when the logging layer lands.
-    console.error("[catalog] query failed:", error instanceof Error ? error.message : error);
+    // Server-side only; never reaches the client response. Structured JSON
+    // is the single logging hook (chain #7: legacy console.error collapsed
+    // into this line per report #6 §5, with the pinned test rewritten).
+    const message = error instanceof Error ? error.message : String(error);
+    logger.error("catalog.query_failed", { message });
     throw new CatalogUnavailableError();
   }
 }
