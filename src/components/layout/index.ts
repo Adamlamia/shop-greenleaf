@@ -7,4 +7,5 @@ export { NavDrawer, type NavDrawerProps } from "./NavDrawer";
 export { CategoryChipRow, type CategoryChipRowProps } from "./CategoryChipRow";
 export { SiteFooter, type SiteFooterProps } from "./SiteFooter";
 export { ChatWidgetSlot, type ChatWidgetSlotProps } from "./ChatWidgetSlot";
+export { AnalyticsSlot, type AnalyticsSlotProps } from "./AnalyticsSlot";
 export { SiteShell, type SiteShellProps } from "./SiteShell";
