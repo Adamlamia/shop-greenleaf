@@ -45,7 +45,7 @@ export default defineStore({
   support: {
     // Enable together with widgetId (non-secret, from the ChatDaddy
     // dashboard) to activate the chat launcher. Enabling without a widgetId
-    // fails config validation loudly (M4-R5 defect fix).
+    // silently skips the widget — no build error, no render.
     chatdaddy: { enabled: false },
     // chatdaddy: { enabled: true, widgetId: "your-widget-id" },
   },
