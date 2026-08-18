@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 
 import { SiteShell } from "@/components/layout";
+import { AnalyticsSlot } from "@/components/layout/AnalyticsSlot";
 import type { TemplateNavItem } from "@/components/types";
 import { CatalogUnavailableError, getCategories, type CategorySummary } from "@/lib/catalog";
 import { storeConfig, themeStyle } from "@/lib/config";
@@ -86,6 +87,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           }}
         >
           {children}
+          <AnalyticsSlot
+            provider={storeConfig.analytics.provider}
+            trackingId={storeConfig.analytics.trackingId}
+          />
         </SiteShell>
       </body>
     </html>
