@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  analyticsSchema,
   featuresSchema,
   identitySchema,
   paymentSchema,
@@ -319,7 +320,12 @@ describe("storeConfigSchema — no silent defaults", () => {
 
   it("a valid config round-trips unchanged (no injected values)", () => {
     const parsed = storeConfigSchema.parse(validConfig);
-    expect(parsed).toEqual(validConfig);
+    // analytics has a default — the parsed output includes it even when the
+    // fixture omits it. Compare without that key to prove no other injection.
+    const { analytics: _defaulted, ...parsedRest } = parsed;
+    expect(parsedRest).toEqual(validConfig);
+    expect(_defaulted).toBeDefined();
+    expect(_defaulted.provider).toBeNull();
   });
 });
 
@@ -498,24 +504,19 @@ describe("template slots — malformed slots fail loudly with a readable message
   });
 });
 
-describe("supportSchema — chatdaddy misconfiguration fails loudly (M4-R5 defect (d) fix)", () => {
-  it("enabled:true with no widgetId is rejected with the authored readable error", () => {
-    // M4-R4 documented this combination as silently legal (the widget just
-    // rendered nothing). That silent misconfiguration is now a loud one.
+describe("supportSchema — chatdaddy soft-gates when enabled without widgetId (M4 Integrations)", () => {
+  it("enabled:true with no widgetId is silently valid — the widget skips rendering on its own", () => {
+    // Soft-gate (M4 Integrations): the component returns null when !widgetId,
+    // so the schema no longer rejects this combination.
     const result = supportSchema.safeParse({ chatdaddy: { enabled: true } });
-    expect(result.success).toBe(false);
-    const messages = (result.success ? [] : result.error.issues).map((issue) => issue.message);
-    expect(messages).toEqual([
-      '"support.chatdaddy.widgetId" is required when "support.chatdaddy.enabled" is true — set the id from the ChatDaddy dashboard or set enabled to false',
-    ]);
-    // The issue path points at the field a fork must set.
-    const paths = (result.success ? [] : result.error.issues).map((issue) => issue.path.join("."));
-    expect(paths).toEqual(["chatdaddy.widgetId"]);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.chatdaddy.widgetId).toBeUndefined();
   });
 
-  it("an empty-string widgetId with enabled:true is rejected too (no loophole)", () => {
+  it("an empty-string widgetId with enabled:true is accepted (soft-gate)", () => {
+    // Empty string is falsy — the component still skips rendering.
     expect(supportSchema.safeParse({ chatdaddy: { enabled: true, widgetId: "" } }).success).toBe(
-      false,
+      true,
     );
   });
 
@@ -542,6 +543,52 @@ describe("supportSchema — chatdaddy misconfiguration fails loudly (M4-R5 defec
 
   it("a non-boolean enabled flag is rejected", () => {
     expect(supportSchema.safeParse({ chatdaddy: { enabled: "yes" } }).success).toBe(false);
+  });
+});
+
+describe("analyticsSchema — config-gated tracking (M4 Integrations)", () => {
+  it("defaults to provider:null when omitted", () => {
+    const result = analyticsSchema.parse({});
+    expect(result.provider).toBeNull();
+  });
+
+  it("accepts provider:null explicitly", () => {
+    const result = analyticsSchema.safeParse({ provider: null });
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts ga4 with a trackingId", () => {
+    const result = analyticsSchema.safeParse({ provider: "ga4", trackingId: "G-ABC123" });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects ga4 without a trackingId", () => {
+    const result = analyticsSchema.safeParse({ provider: "ga4" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(["trackingId"]);
+      expect(result.error.issues[0]?.message).toContain("analytics.trackingId");
+    }
+  });
+
+  it("rejects an unknown provider", () => {
+    expect(analyticsSchema.safeParse({ provider: "segment" }).success).toBe(false);
+  });
+
+  it("the shipped config resolves analytics.provider to null", () => {
+    const parsed = storeConfigWithTemplateSchema.parse(rawStoreConfig);
+    expect(parsed.analytics.provider).toBeNull();
+  });
+});
+
+describe("identitySchema — optional ogImage (M4 Integrations)", () => {
+  it("accepts identity without ogImage", () => {
+    expect(identitySchema.safeParse(validConfig.identity).success).toBe(true);
+  });
+
+  it("accepts identity with ogImage", () => {
+    const result = identitySchema.safeParse({ ...validConfig.identity, ogImage: "/og.png" });
+    expect(result.success).toBe(true);
   });
 });
 

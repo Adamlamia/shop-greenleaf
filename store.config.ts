@@ -66,6 +66,15 @@ export default defineStore({
     landingContentFile: "landing.json",
   },
 
+  // Analytics — config-gated tracking script injection
+  // analytics: {
+  //   provider: "ga4",
+  //   trackingId: "G-XXXXXXXXXX",
+  // },
+  analytics: {
+    provider: null,
+  },
+
   // Template layout slots (M4) — header/footer chrome for the baseline UI.
   // Every slot is optional: delete a block and the UI section collapses.
   template: {

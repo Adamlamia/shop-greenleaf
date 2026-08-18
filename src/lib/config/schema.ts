@@ -42,6 +42,8 @@ export const identitySchema = z.object({
   currency: z
     .string({ required_error: '"identity.currency" is required' })
     .length(3, '"identity.currency" must be a 3-letter ISO code (e.g. "MYR")'),
+  /** Optional Open Graph image URL for link previews (M4 Integrations). */
+  ogImage: z.string().optional(),
 });
 
 /* ------------------------------------------------------------------ */
@@ -108,25 +110,13 @@ export const paymentSchema = z.discriminatedUnion("provider", [
 /* support — config-gated third-party embeds (blueprint §4.4)          */
 /* ------------------------------------------------------------------ */
 export const supportSchema = z.object({
-  chatdaddy: z
-    .object({
-      enabled: z.boolean(),
-      // Non-secret widget id from the ChatDaddy dashboard. Config is the only
-      // source — layout.tsx reads it from here; no env fallback exists.
-      widgetId: z.string().optional(),
-    })
-    .superRefine((value, ctx) => {
-      // M4-R4 defect (d): `enabled: true` without a widget id used to validate
-      // silently and render nothing. Misconfiguration now fails loudly.
-      if (value.enabled && !value.widgetId) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["widgetId"],
-          message:
-            '"support.chatdaddy.widgetId" is required when "support.chatdaddy.enabled" is true — set the id from the ChatDaddy dashboard or set enabled to false',
-        });
-      }
-    }),
+  chatdaddy: z.object({
+    enabled: z.boolean(),
+    // Non-secret widget id from the ChatDaddy dashboard. Config is the only
+    // source — layout.tsx reads it from here; no env fallback exists.
+    // When enabled=true without widgetId, the widget silently skips rendering.
+    widgetId: z.string().optional(),
+  }),
 });
 
 /* ------------------------------------------------------------------ */
@@ -242,6 +232,24 @@ export const templateConfigSchema = z.object({
 });
 
 /* ------------------------------------------------------------------ */
+/* analytics — config-gated tracking script injection (M4 Integrations) */
+/* ------------------------------------------------------------------ */
+export const analyticsSchema = z
+  .object({
+    provider: z.enum(["ga4"]).nullable().default(null),
+    trackingId: z.string().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.provider === "ga4" && !value.trackingId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["trackingId"],
+        message: '"analytics.trackingId" is required when "analytics.provider" is "ga4"',
+      });
+    }
+  });
+
+/* ------------------------------------------------------------------ */
 /* composed store schema                                               */
 /* ------------------------------------------------------------------ */
 export const storeConfigSchema = z.object({
@@ -251,6 +259,7 @@ export const storeConfigSchema = z.object({
   support: supportSchema,
   features: featuresSchema,
   showcase: showcaseSchema,
+  analytics: analyticsSchema.default({ provider: null }),
 });
 
 /** Baseline schema (M4): store schema + optional `template` namespace.
@@ -259,12 +268,14 @@ export const storeConfigSchema = z.object({
  *  the M2 no-silent-defaults contract on the core namespaces stays intact. */
 export const storeConfigWithTemplateSchema = storeConfigSchema.extend({
   template: templateConfigSchema.default({}),
+  analytics: analyticsSchema.default({ provider: null }),
 });
 
 export type StoreConfig = z.infer<typeof storeConfigSchema>;
 export type PaymentConfig = z.infer<typeof paymentSchema>;
 export type ThemeConfig = z.infer<typeof themeSchema>;
 export type TemplateConfig = z.infer<typeof templateConfigSchema>;
+export type AnalyticsConfig = z.infer<typeof analyticsSchema>;
 /** Resolved config shape (defaults applied) — what the loader exports. */
 export type ResolvedStoreConfig = z.infer<typeof storeConfigWithTemplateSchema>;
 /** Authoring shape (defaults optional) — what defineStore() accepts. */
