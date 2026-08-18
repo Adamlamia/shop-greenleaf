@@ -4,8 +4,12 @@
 // Conventions:
 //   • Tests are CORE and live in colocated __tests__/ directories next to
 //     the module under test (src/**/__tests__/*.test.ts) — one uniform rule.
+//     Component/route render tests use the .test.tsx extension so JSX reads
+//     naturally (M4-R4 test round); both extensions are collected.
 //   • Environment is plain Node: M2 surfaces are pure functions, Zod
 //     schemas, and server-side handlers — no DOM needed, no jsdom dep.
+//     M4-R4 render tests therefore assert server-rendered markup via
+//     react-dom/server (structure, classes, ARIA), not live DOM events.
 //   • Determinism: no database, no network. Prisma and fs are mocked at the
 //     module boundary inside the tests themselves (vi.mock), never partially
 //     through a layer.
@@ -24,14 +28,22 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/__tests__/**/*.test.ts"],
+    include: ["src/**/__tests__/**/*.test.ts", "src/**/__tests__/**/*.test.tsx"],
     // No-network determinism guard (chain #7): unmocked fetch fails the test.
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",
-      // Coverage is reported for the M2 behavioral surfaces under test —
-      // not for pages/components (covered by build + manual render checks).
+      // Coverage is reported for every behavioral surface under test. M4-R5
+      // widened this to the baseline UI (src/components/**) and the catalog
+      // view mappers (src/lib/catalog/** already covers view.ts); the
+      // resulting numbers are the post-v1 baseline — no threshold imposed.
+      // Note: `test:coverage` runs with --pool=threads --no-file-parallelism —
+      // starting the jsdom suite's worker under v8 instrumentation can exceed
+      // Vitest's fixed 60s pool handshake timeout on Windows; worker threads
+      // avoid the process-spawn cost and the serial run avoids CPU contention
+      // (per-file isolation is unchanged — plain `npm test` stays parallel).
       include: [
+        "src/components/**",
         "src/lib/config/schema.ts",
         "src/lib/config/theme.ts",
         "src/lib/config/fonts.ts",

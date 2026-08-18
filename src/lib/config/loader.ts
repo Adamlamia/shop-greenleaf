@@ -7,7 +7,7 @@
 //     • identity.currency: "identity.currency" is required
 //
 import rawConfig from "../../../store.config";
-import { storeConfigSchema, type StoreConfig } from "./schema";
+import { storeConfigWithTemplateSchema, type ResolvedStoreConfig } from "./schema";
 
 /** Validation failure is fully explained by its message; the stack is
  *  suppressed so build output stays human-readable, not a stack dump. */
@@ -25,8 +25,8 @@ function formatIssues(issues: { path: (string | number)[]; message: string }[]):
     .join("\n");
 }
 
-function loadStoreConfig(): StoreConfig {
-  const result = storeConfigSchema.safeParse(rawConfig);
+function loadStoreConfig(): ResolvedStoreConfig {
+  const result = storeConfigWithTemplateSchema.safeParse(rawConfig);
   if (!result.success) {
     throw new StoreConfigError(
       `\n✖ Invalid store.config.ts — the build cannot continue.\n${formatIssues(
@@ -38,4 +38,4 @@ function loadStoreConfig(): StoreConfig {
 }
 
 /** Validated store configuration. Import this everywhere — never the raw file. */
-export const storeConfig: StoreConfig = loadStoreConfig();
+export const storeConfig: ResolvedStoreConfig = loadStoreConfig();

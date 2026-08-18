@@ -31,3 +31,7 @@ yarn-error.log*
 
 # prisma
 /prisma/migrations/dev.db*
+
+# ad-hoc inspection screenshots dropped in the repo root by browser tooling
+# (committed UI evidence lives under docs/reference/**, which stays tracked)
+/screenshot_*.png

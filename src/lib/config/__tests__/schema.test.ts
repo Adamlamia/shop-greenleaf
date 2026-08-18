@@ -11,9 +11,19 @@ import {
   paymentSchema,
   showcaseSchema,
   storeConfigSchema,
+  storeConfigWithTemplateSchema,
   supportSchema,
+  templateConfigSchema,
+  templateFooterSchema,
+  templateHeaderSchema,
+  templateLinkSchema,
   themeSchema,
 } from "../schema";
+
+// The real, shipped customization surface — imported raw (unvalidated) so
+// the folded M4 schema is proven against what a fork actually authors,
+// not against a hand-copied fixture that could drift from it.
+import rawStoreConfig from "../../../../store.config";
 
 /* Valid fixture — mirrors the sample shop shape; contains no secrets. */
 const validConfig = {
@@ -310,5 +320,271 @@ describe("storeConfigSchema — no silent defaults", () => {
   it("a valid config round-trips unchanged (no injected values)", () => {
     const parsed = storeConfigSchema.parse(validConfig);
     expect(parsed).toEqual(validConfig);
+  });
+});
+
+/* ==================================================================== */
+/* M4-R4 test round — the folded `template` namespace                    */
+/*                                                                      */
+/* The white-label promise is that every template slot is optional: a    */
+/* fork deletes a block and the UI section collapses. That promise is    */
+/* only real if (a) the shipped config validates as authored, (b) an     */
+/* omitted slot resolves to an empty collection rather than undefined    */
+/* (components index into these arrays), and (c) a malformed slot fails  */
+/* loudly at build time with a message naming the offending field.       */
+/* ==================================================================== */
+
+describe("storeConfigWithTemplateSchema — the shipped store.config.ts", () => {
+  it("accepts the shipped store.config.ts unchanged", () => {
+    const result = storeConfigWithTemplateSchema.safeParse(rawStoreConfig);
+    // Surface the real issues if this ever breaks — a bare `false` here is
+    // the least useful failure message possible.
+    expect(result.success ? [] : result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`)).toEqual([]);
+  });
+
+  it("leaves the core namespaces byte-identical (template folding injects nothing)", () => {
+    const parsed = storeConfigWithTemplateSchema.parse(rawStoreConfig);
+    expect(parsed.identity).toEqual(rawStoreConfig.identity);
+    expect(parsed.theme).toEqual(rawStoreConfig.theme);
+    expect(parsed.payment).toEqual(rawStoreConfig.payment);
+    expect(parsed.features).toEqual(rawStoreConfig.features);
+    expect(parsed.showcase).toEqual(rawStoreConfig.showcase);
+  });
+
+  it("resolves the shipped template slots as authored", () => {
+    const parsed = storeConfigWithTemplateSchema.parse(rawStoreConfig);
+    expect(parsed.template.header.utilityLinks).toEqual(rawStoreConfig.template?.header?.utilityLinks);
+    expect(parsed.template.footer.groups).toEqual(rawStoreConfig.template?.footer?.groups);
+    expect(parsed.template.footer.social).toEqual(rawStoreConfig.template?.footer?.social);
+    expect(parsed.template.footer.legalLinks).toEqual(rawStoreConfig.template?.footer?.legalLinks);
+  });
+});
+
+describe("templateConfigSchema — every omitted slot defaults to an empty list", () => {
+  it("a config with no `template` key at all resolves to fully-populated empty slots", () => {
+    const parsed = storeConfigWithTemplateSchema.parse(validConfig);
+    expect(parsed.template).toEqual({
+      header: { utilityLinks: [] },
+      footer: { groups: [], social: [], legalLinks: [] },
+    });
+  });
+
+  it("`template: {}` resolves the same way as an absent template", () => {
+    expect(templateConfigSchema.parse({})).toEqual({
+      header: { utilityLinks: [] },
+      footer: { groups: [], social: [], legalLinks: [] },
+    });
+  });
+
+  it.each([
+    ["header.utilityLinks", () => templateHeaderSchema.parse({}).utilityLinks],
+    ["footer.groups", () => templateFooterSchema.parse({}).groups],
+    ["footer.social", () => templateFooterSchema.parse({}).social],
+    ["footer.legalLinks", () => templateFooterSchema.parse({}).legalLinks],
+  ])("%s defaults to [] (never undefined)", (_slot, read) => {
+    const value = read();
+    expect(Array.isArray(value)).toBe(true);
+    expect(value).toEqual([]);
+  });
+
+  it("a footer group without a links array defaults its links to []", () => {
+    const parsed = templateFooterSchema.parse({ groups: [{ title: "Company" }] });
+    expect(parsed.groups[0]?.links).toEqual([]);
+  });
+
+  it("the optional header slots stay undefined rather than being invented", () => {
+    const parsed = templateHeaderSchema.parse({});
+    expect(parsed.announcement).toBeUndefined();
+    expect(parsed.logo).toBeUndefined();
+  });
+
+  it("the optional footer legal-bar slots stay undefined", () => {
+    const parsed = templateFooterSchema.parse({});
+    expect(parsed.phone).toBeUndefined();
+    expect(parsed.legalText).toBeUndefined();
+  });
+});
+
+describe("template slots — malformed slots fail loudly with a readable message", () => {
+  /** Collects "path: message" strings so assertions read like build output. */
+  function issuesOf(result: { success: boolean; error?: { issues: { path: (string | number)[]; message: string }[] } }) {
+    return (result.error?.issues ?? []).map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+  }
+
+  // Zod 3 semantics discovered by M4-R4 (report §5) and fixed in M4-R5
+  // (defect (c)): `z.string().min(1, "…")` alone only emits the authored
+  // message for a present-but-empty string — an ABSENT key short-circuited
+  // to the generic "Required". The schema now pairs every authored message
+  // with `required_error`, so missing and empty keys report the same
+  // readable, path-naming line.
+  it("a utility link missing href is rejected with the authored message and array index", () => {
+    const result = templateHeaderSchema.safeParse({
+      utilityLinks: [{ label: "About us", href: "/about" }, { label: "No target" }],
+    });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result)).toEqual(['utilityLinks.1.href: "href" is required on template links']);
+  });
+
+  it("a present-but-empty href emits the authored template-link message", () => {
+    const result = templateHeaderSchema.safeParse({ utilityLinks: [{ label: "x", href: "" }] });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).join("\n")).toContain('"href" is required on template links');
+  });
+
+  it("a utility link missing label is rejected too (both halves of a link are required)", () => {
+    const result = templateHeaderSchema.safeParse({ utilityLinks: [{ href: "/about" }] });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).join("\n")).toContain("utilityLinks.0.label");
+  });
+
+  it("a footer group missing its heading is rejected, naming the field", () => {
+    // The schema calls the group heading `title` — asserted against the
+    // actual field name, not the prose label.
+    const result = templateFooterSchema.safeParse({ groups: [{ links: [] }] });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result)).toEqual(['groups.0.title: "template.footer.groups[].title" is required']);
+  });
+
+  it("an empty-string footer group heading is rejected with the authored message", () => {
+    const result = templateFooterSchema.safeParse({ groups: [{ title: "", links: [] }] });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).join("\n")).toContain('"template.footer.groups[].title" is required');
+  });
+
+  it("a social entry missing network or href is rejected with its path", () => {
+    const missingNetwork = templateFooterSchema.safeParse({ social: [{ href: "https://example.com" }] });
+    expect(missingNetwork.success).toBe(false);
+    expect(issuesOf(missingNetwork).join("\n")).toContain("social.0.network");
+
+    const missingHref = templateFooterSchema.safeParse({ social: [{ network: "Facebook" }] });
+    expect(missingHref.success).toBe(false);
+    expect(issuesOf(missingHref).join("\n")).toContain("social.0.href");
+  });
+
+  it("an announcement with an empty message is rejected, naming the config path", () => {
+    const result = templateHeaderSchema.safeParse({ announcement: { message: "" } });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).join("\n")).toContain(
+      '"template.header.announcement.message" is required',
+    );
+  });
+
+  it("a logo without alt text is rejected (a11y is a schema-level contract)", () => {
+    const result = templateHeaderSchema.safeParse({ logo: { src: "/logo.svg" } });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result)).toEqual(['logo.alt: "template.header.logo.alt" is required']);
+  });
+
+  it("an empty logo alt emits the authored message (empty alt is not valid a11y)", () => {
+    const result = templateHeaderSchema.safeParse({ logo: { src: "/logo.svg", alt: "" } });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).join("\n")).toContain('"template.header.logo.alt" is required');
+  });
+
+  it("a non-positive logo dimension is rejected", () => {
+    const result = templateHeaderSchema.safeParse({
+      logo: { src: "/logo.svg", alt: "Shop", width: 0, height: 40 },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("a whole invalid template namespace surfaces through the composed schema", () => {
+    const result = storeConfigWithTemplateSchema.safeParse({
+      ...validConfig,
+      template: { footer: { groups: [{ links: [] }] } },
+    });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).join("\n")).toContain("template.footer.groups.0.title");
+  });
+});
+
+describe("supportSchema — chatdaddy misconfiguration fails loudly (M4-R5 defect (d) fix)", () => {
+  it("enabled:true with no widgetId is rejected with the authored readable error", () => {
+    // M4-R4 documented this combination as silently legal (the widget just
+    // rendered nothing). That silent misconfiguration is now a loud one.
+    const result = supportSchema.safeParse({ chatdaddy: { enabled: true } });
+    expect(result.success).toBe(false);
+    const messages = (result.success ? [] : result.error.issues).map((issue) => issue.message);
+    expect(messages).toEqual([
+      '"support.chatdaddy.widgetId" is required when "support.chatdaddy.enabled" is true — set the id from the ChatDaddy dashboard or set enabled to false',
+    ]);
+    // The issue path points at the field a fork must set.
+    const paths = (result.success ? [] : result.error.issues).map((issue) => issue.path.join("."));
+    expect(paths).toEqual(["chatdaddy.widgetId"]);
+  });
+
+  it("an empty-string widgetId with enabled:true is rejected too (no loophole)", () => {
+    expect(supportSchema.safeParse({ chatdaddy: { enabled: true, widgetId: "" } }).success).toBe(
+      false,
+    );
+  });
+
+  it("enabled:true WITH a widgetId is valid — the activated posture", () => {
+    const result = supportSchema.safeParse({ chatdaddy: { enabled: true, widgetId: "zzid" } });
+    expect(result.success).toBe(true);
+  });
+
+  it("enabled:false needs no widgetId — the shipped default posture", () => {
+    const result = supportSchema.safeParse({ chatdaddy: { enabled: false } });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.chatdaddy.widgetId).toBeUndefined();
+  });
+
+  it("the shipped config parses (flipped to enabled:false by the M4-R5 fix)", () => {
+    const parsed = storeConfigWithTemplateSchema.parse(rawStoreConfig);
+    expect(parsed.support.chatdaddy.enabled).toBe(false);
+    expect(parsed.support.chatdaddy.widgetId).toBeUndefined();
+  });
+
+  it("`enabled` itself is required — no silent opt-in or opt-out", () => {
+    expect(supportSchema.safeParse({ chatdaddy: {} }).success).toBe(false);
+  });
+
+  it("a non-boolean enabled flag is rejected", () => {
+    expect(supportSchema.safeParse({ chatdaddy: { enabled: "yes" } }).success).toBe(false);
+  });
+});
+
+describe("href scheme allow-list — config values land in DOM attributes (M4-R5 security)", () => {
+  it.each([
+    ["javascript scheme", "javascript:alert(1)"],
+    ["mixed-case evasion", "JaVaScRiPt:alert(1)"],
+    ["whitespace evasion", "jav\tascript:alert(1)"],
+    ["data URL", "data:text/html,<script>alert(1)</script>"],
+    ["vbscript scheme", "vbscript:msgbox(1)"],
+  ])("template link href rejects %s", (_label, href) => {
+    const result = templateLinkSchema.safeParse({ label: "x", href });
+    expect(result.success).toBe(false);
+    const messages = (result.success ? [] : result.error.issues).map((issue) => issue.message);
+    expect(messages.join("\n")).toContain("other URL schemes are not allowed");
+  });
+
+  it.each([
+    ["relative path", "/about"],
+    ["fragment", "#terms"],
+    ["https", "https://example.com"],
+    ["http", "http://example.com"],
+    ["mailto", "mailto:hi@example.com"],
+    ["tel", "tel:+60123456789"],
+  ])("template link href accepts %s", (_label, href) => {
+    expect(templateLinkSchema.safeParse({ label: "x", href }).success).toBe(true);
+  });
+
+  it("announcement href, logo src, and social href all carry the same guard", () => {
+    expect(
+      templateHeaderSchema.safeParse({
+        announcement: { message: "zz", href: "javascript:alert(1)" },
+      }).success,
+    ).toBe(false);
+    expect(
+      templateHeaderSchema.safeParse({
+        logo: { src: "javascript:alert(1)", alt: "Shop" },
+      }).success,
+    ).toBe(false);
+    expect(
+      templateFooterSchema.safeParse({
+        social: [{ network: "X", href: "javascript:alert(1)" }],
+      }).success,
+    ).toBe(false);
   });
 });

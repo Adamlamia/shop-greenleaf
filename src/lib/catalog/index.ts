@@ -78,7 +78,20 @@ export function getCategories(): Promise<CategorySummary[]> {
   );
 }
 
-export function getProducts(options: { categorySlug?: string } = {}): Promise<ProductCardData[]> {
+/** PLP sort keys (M4 template toolbar). "newest" is the pre-M4 default
+ *  ordering, so callers that pass nothing keep the exact old behavior. */
+export type CatalogSort = "newest" | "name" | "price-asc" | "price-desc";
+
+const CATALOG_SORT_ORDER: Record<CatalogSort, Prisma.ProductOrderByWithRelationInput> = {
+  newest: { createdAt: "desc" },
+  name: { name: "asc" },
+  "price-asc": { priceMinor: "asc" },
+  "price-desc": { priceMinor: "desc" },
+};
+
+export function getProducts(
+  options: { categorySlug?: string; sort?: CatalogSort } = {},
+): Promise<ProductCardData[]> {
   return withCatalog(() =>
     prisma.product.findMany({
       where: {
@@ -86,7 +99,7 @@ export function getProducts(options: { categorySlug?: string } = {}): Promise<Pr
         ...(options.categorySlug ? { category: { slug: options.categorySlug } } : {}),
       },
       select: productCardSelect,
-      orderBy: { createdAt: "desc" },
+      orderBy: CATALOG_SORT_ORDER[options.sort ?? "newest"],
       take: MAX_CATALOG_ROWS,
     }),
   );

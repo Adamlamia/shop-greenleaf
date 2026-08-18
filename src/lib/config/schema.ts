@@ -6,12 +6,39 @@
 import { z } from "zod";
 
 /* ------------------------------------------------------------------ */
+/* shared helpers                                                      */
+/* ------------------------------------------------------------------ */
+/** Zod 3 emits a generic "Required" for an ABSENT key, dropping the authored
+ *  `.min(1, …)` message (M4-R4 defect (c)) — required_error restores it so a
+ *  missing key and a present-but-empty string report the same readable line. */
+const requiredString = (message: string) => z.string({ required_error: message }).min(1, message);
+
+/** Config href/src values land directly in DOM attributes (M4-R5 security
+ *  review): relative paths/fragments carry no scheme and always pass;
+ *  absolute URLs must use an allow-listed scheme — anything else
+ *  ("javascript:", "data:", …) is rejected at config-validation time. */
+const SAFE_HREF_SCHEMES = new Set(["http", "https", "mailto", "tel"]);
+
+export function isSafeHref(value: string): boolean {
+  // Browsers strip ASCII control chars/whitespace when parsing URLs (so
+  // "jav\tascript:…" would still execute) — normalize the same way first.
+  const normalized = value.replace(/[\u0000-\u0020]/g, "");
+  const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(normalized);
+  return scheme === null || SAFE_HREF_SCHEMES.has(scheme[1].toLowerCase());
+}
+
+export const safeHrefMessage = (field: string) =>
+  `"${field}" must be a relative path or an http(s)/mailto/tel URL — other URL schemes are not allowed`;
+
+/* ------------------------------------------------------------------ */
 /* identity — who the shop is                                          */
 /* ------------------------------------------------------------------ */
 export const identitySchema = z.object({
-  name: z.string().min(1, '"identity.name" is required'),
-  description: z.string().min(1, '"identity.description" is required'),
-  locale: z.string().min(2, '"identity.locale" is required (e.g. "en-MY")'),
+  name: requiredString('"identity.name" is required'),
+  description: requiredString('"identity.description" is required'),
+  locale: z
+    .string({ required_error: '"identity.locale" is required (e.g. "en-MY")' })
+    .min(2, '"identity.locale" is required (e.g. "en-MY")'),
   currency: z
     .string({ required_error: '"identity.currency" is required' })
     .length(3, '"identity.currency" must be a 3-letter ISO code (e.g. "MYR")'),
@@ -22,7 +49,7 @@ export const identitySchema = z.object({
 /* ------------------------------------------------------------------ */
 const hexColor = (field: string) =>
   z
-    .string()
+    .string({ required_error: `"${field}" must be a hex color (e.g. "#7c3aed")` })
     .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, `"${field}" must be a hex color (e.g. "#7c3aed")`);
 
 export const themeSchema = z.object({
@@ -42,7 +69,7 @@ export const themeSchema = z.object({
   radius: z.string().min(1, '"theme.radius" is required (e.g. "0.5rem")'),
   font: z.string().min(1, '"theme.font" is required (e.g. "Inter")'),
   /** Base brand spacing unit — drives section/grid rhythm (§9 coverage). */
-  spacing: z.string().min(1, '"theme.spacing" is required (e.g. "1.5rem")'),
+  spacing: requiredString('"theme.spacing" is required (e.g. "1.5rem")'),
 });
 
 /* ------------------------------------------------------------------ */
@@ -81,12 +108,25 @@ export const paymentSchema = z.discriminatedUnion("provider", [
 /* support — config-gated third-party embeds (blueprint §4.4)          */
 /* ------------------------------------------------------------------ */
 export const supportSchema = z.object({
-  chatdaddy: z.object({
-    enabled: z.boolean(),
-    // Widget id is referenced from env at runtime; config only carries the flag
-    // and a non-secret identifier if the fork prefers it inline.
-    widgetId: z.string().optional(),
-  }),
+  chatdaddy: z
+    .object({
+      enabled: z.boolean(),
+      // Non-secret widget id from the ChatDaddy dashboard. Config is the only
+      // source — layout.tsx reads it from here; no env fallback exists.
+      widgetId: z.string().optional(),
+    })
+    .superRefine((value, ctx) => {
+      // M4-R4 defect (d): `enabled: true` without a widget id used to validate
+      // silently and render nothing. Misconfiguration now fails loudly.
+      if (value.enabled && !value.widgetId) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["widgetId"],
+          message:
+            '"support.chatdaddy.widgetId" is required when "support.chatdaddy.enabled" is true — set the id from the ChatDaddy dashboard or set enabled to false',
+        });
+      }
+    }),
 });
 
 /* ------------------------------------------------------------------ */
@@ -110,7 +150,7 @@ export const featuresSchema = z.object({
 export const showcaseSchema = z.object({
   /** URL segment for the catalog listing (e.g. "products" or "services"). */
   catalogRouteLabel: z
-    .string()
+    .string({ required_error: '"showcase.catalogRouteLabel" must be a URL slug (e.g. "products")' })
     .regex(/^[a-z0-9-]+$/, '"showcase.catalogRouteLabel" must be a URL slug (e.g. "products")'),
   /** How many featured products the landing page shows. */
   featuredCount: z
@@ -119,9 +159,86 @@ export const showcaseSchema = z.object({
     .positive('"showcase.featuredCount" must be at least 1')
     .max(12, '"showcase.featuredCount" must be 12 or fewer'),
   /** Landing content file, relative to /content (e.g. "landing.json"). */
-  landingContentFile: z
-    .string()
-    .min(1, '"showcase.landingContentFile" is required (e.g. "landing.json")'),
+  landingContentFile: requiredString(
+    '"showcase.landingContentFile" is required (e.g. "landing.json")',
+  ),
+});
+
+/* ------------------------------------------------------------------ */
+/* template — layout slots for the baseline UI (M4)                    */
+/* Utility links, header logo/announcement, footer link taxonomy —     */
+/* POLYWOOD_SKELETON.md §1/§7 + scope adjudication. Every field is     */
+/* optional with a safe default: existing fork configs validate        */
+/* unchanged, and absent slots simply collapse in the UI.              */
+/* ------------------------------------------------------------------ */
+
+/** Label + href pair reused by every link slot. */
+export const templateLinkSchema = z.object({
+  label: requiredString('"label" is required on template links'),
+  href: requiredString('"href" is required on template links').refine(
+    isSafeHref,
+    safeHrefMessage("href"),
+  ),
+});
+
+export const templateHeaderSchema = z.object({
+  /** Right side of the announcement bar; empty → the row half is hidden. */
+  utilityLinks: z.array(templateLinkSchema).default([]),
+  /** Announcement bar message; absent → the bar collapses. */
+  announcement: z
+    .object({
+      message: requiredString('"template.header.announcement.message" is required'),
+      href: z
+        .string()
+        .refine(isSafeHref, safeHrefMessage("template.header.announcement.href"))
+        .optional(),
+    })
+    .optional(),
+  /** Logo asset (content-route path); absent → text wordmark fallback. */
+  logo: z
+    .object({
+      src: requiredString('"template.header.logo.src" is required').refine(
+        isSafeHref,
+        safeHrefMessage("template.header.logo.src"),
+      ),
+      alt: requiredString('"template.header.logo.alt" is required'),
+      width: z.number().int().positive().optional(),
+      height: z.number().int().positive().optional(),
+    })
+    .optional(),
+});
+
+export const templateFooterSchema = z.object({
+  /** Link columns (desktop) / accordion rows (mobile) — fork-defined. */
+  groups: z
+    .array(
+      z.object({
+        title: requiredString('"template.footer.groups[].title" is required'),
+        links: z.array(templateLinkSchema).default([]),
+      }),
+    )
+    .default([]),
+  social: z
+    .array(
+      z.object({
+        network: requiredString('"template.footer.social[].network" is required'),
+        href: requiredString('"template.footer.social[].href" is required').refine(
+          isSafeHref,
+          safeHrefMessage("template.footer.social[].href"),
+        ),
+      }),
+    )
+    .default([]),
+  legalLinks: z.array(templateLinkSchema).default([]),
+  /** Optional support phone for the legal bar (spec §7.4). */
+  phone: z.string().optional(),
+  /** Copyright / disclaimer line. */
+  legalText: z.string().optional(),
+});
+
+export const templateConfigSchema = z.object({
+  header: templateHeaderSchema.default({}),
+  footer: templateFooterSchema.default({}),
 });
 
 /* ------------------------------------------------------------------ */
@@ -136,6 +253,19 @@ export const storeConfigSchema = z.object({
   showcase: showcaseSchema,
 });
 
+/** Baseline schema (M4): store schema + optional `template` namespace.
+ *  The default cascade means a config with no `template` key resolves to
+ *  fully-populated empty slots. Kept separate from storeConfigSchema so
+ *  the M2 no-silent-defaults contract on the core namespaces stays intact. */
+export const storeConfigWithTemplateSchema = storeConfigSchema.extend({
+  template: templateConfigSchema.default({}),
+});
+
 export type StoreConfig = z.infer<typeof storeConfigSchema>;
 export type PaymentConfig = z.infer<typeof paymentSchema>;
 export type ThemeConfig = z.infer<typeof themeSchema>;
+export type TemplateConfig = z.infer<typeof templateConfigSchema>;
+/** Resolved config shape (defaults applied) — what the loader exports. */
+export type ResolvedStoreConfig = z.infer<typeof storeConfigWithTemplateSchema>;
+/** Authoring shape (defaults optional) — what defineStore() accepts. */
+export type StoreConfigInput = z.input<typeof storeConfigWithTemplateSchema>;

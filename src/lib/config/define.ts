@@ -3,8 +3,8 @@
 // It gives forks full IntelliSense while authoring and performs no runtime
 // work itself; validation happens in the loader so failures surface at
 // build time with human-readable messages (blueprint G3).
-import type { StoreConfig } from "./schema";
+import type { StoreConfigInput } from "./schema";
 
-export function defineStore(config: StoreConfig): StoreConfig {
+export function defineStore(config: StoreConfigInput): StoreConfigInput {
   return config;
 }

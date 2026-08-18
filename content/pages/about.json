@@ -1,0 +1,80 @@
+{
+  "_comment": "CUSTOMIZATION SURFACE — per-fork content page. Validated against contentPageSchema (src/lib/content). JSON forbids comments, hence this field.",
+  "hero": {
+    "title": "About Aurora Services",
+    "subtitle": "A small team with one obsession: leaving every space measurably cleaner than we found it.",
+    "eyebrow": "Our story",
+    "image": "hero.svg"
+  },
+  "sections": [
+    {
+      "kind": "editorialSplit",
+      "image": "deep-cleaning.svg",
+      "eyebrow": "Since 2020",
+      "heading": "From two mops to a full-service team",
+      "body": "We started with weekend apartment cleans for neighbours. Today our trained crews cover homes, offices, and facilities across the city — same checklists, same care, at any scale.",
+      "ctaLabel": "Browse our services",
+      "ctaHref": "/services",
+      "mediaSide": "left"
+    },
+    {
+      "kind": "iconPillars",
+      "heading": "What we stand for",
+      "items": [
+        {
+          "icon": "sanitization.svg",
+          "title": "Safe products",
+          "body": "Certified, family-safe agents in every kit — no harsh residue."
+        },
+        {
+          "icon": "deep-cleaning.svg",
+          "title": "Trained crews",
+          "body": "Background-checked specialists with documented method training."
+        },
+        {
+          "icon": "facility-plan.svg",
+          "title": "Honest pricing",
+          "body": "The quote you approve is the invoice you receive. No surprises."
+        }
+      ]
+    },
+    {
+      "kind": "stepCarousel",
+      "heading": "How a booking works",
+      "steps": [
+        {
+          "image": "office-cleaning.svg",
+          "label": "1. Pick a service",
+          "body": "Choose from our catalog and tell us about your space."
+        },
+        {
+          "image": "facility-plan.svg",
+          "label": "2. Schedule a visit",
+          "body": "Pick a slot that suits you — evenings and weekends included."
+        },
+        {
+          "image": "move-in-out.svg",
+          "label": "3. We get to work",
+          "body": "A trained crew arrives on time with everything they need."
+        },
+        {
+          "image": "carpet-care.svg",
+          "label": "4. Walk-through",
+          "body": "We review the checklist with you before we call it done."
+        }
+      ]
+    },
+    {
+      "kind": "quoteBlock",
+      "quote": "We treat every booking like a referral opportunity — because in this business, it is.",
+      "attribution": "The Aurora founding team"
+    },
+    {
+      "kind": "fullBleedBanner",
+      "image": "hero.svg",
+      "headline": "See what we can do for your space",
+      "ctaLabel": "Browse our services",
+      "ctaHref": "/services"
+    }
+  ]
+}
