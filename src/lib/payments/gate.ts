@@ -16,6 +16,8 @@ export function isPaymentConfigured(): boolean {
       // Stub adapter (deferred post-v1) — selectable, but it cannot take
       // payments, so no payment UI may render for it.
       return false;
+    default:
+      return false;
   }
 }
 

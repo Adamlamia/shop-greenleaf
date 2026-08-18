@@ -3,10 +3,8 @@
 // It gives forks full IntelliSense while authoring and performs no runtime
 // work itself; validation happens in the loader so failures surface at
 // build time with human-readable messages (blueprint G3).
-import type { StoreConfigInput } from "./template";
+import type { StoreConfig } from "./schema";
 
-// M4: accepts the template-extended input shape; the added `template`
-// namespace is optional, so pre-M4 configs keep type-checking unchanged.
-export function defineStore(config: StoreConfigInput): StoreConfigInput {
+export function defineStore(config: StoreConfig): StoreConfig {
   return config;
 }
