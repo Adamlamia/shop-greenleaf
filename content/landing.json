@@ -1,102 +1,102 @@
 {
-  "_comment": "CUSTOMIZATION SURFACE — per-fork landing copy. Validated against landingContentSchema (src/lib/content). JSON forbids comments, hence this field.",
+  "_comment": "CUSTOMIZATION SURFACE — GreenLeaf Landscaping landing copy. Validated against landingContentSchema (src/lib/content).",
   "hero": {
-    "title": "Spaces that feel brand new",
-    "subtitle": "Professional home and office services, booked in minutes. Trusted teams, transparent pricing, spotless results.",
-    "ctaLabel": "Browse our services",
+    "title": "Transform your outdoor space",
+    "subtitle": "Professional garden design, lawn care, and landscaping services in the Klang Valley.",
+    "ctaLabel": "Get a free quote",
     "image": "hero.svg",
-    "eyebrow": "Serving Klang Valley since 2020"
+    "eyebrow": "Serving Klang Valley since 2018"
   },
   "sections": [
     {
-      "heading": "Why choose us",
-      "body": "Vetted professionals, eco-friendly products, and a satisfaction guarantee on every visit. We show up on time and leave your space better than we found it."
+      "heading": "Why choose GreenLeaf",
+      "body": "Award-winning designers, sustainable practices, and a dedication to craftsmanship that turns your garden vision into a living reality. We handle everything from concept to ongoing care."
     },
     {
       "heading": "How it works",
-      "body": "Pick a service, tell us about your space, and choose a time that suits you. We handle the rest — confirmation, reminders, and follow-up included."
+      "body": "Book a free consultation, share your vision, and we will assess your space. Our designers create a tailored landscape plan, then our crew brings it to life with quality materials and attention to detail."
     }
   ],
   "valueProps": [
     {
-      "icon": "sanitization.svg",
-      "title": "Hospital-grade products",
-      "body": "Every kit is stocked with certified, family-safe cleaning agents."
+      "icon": "garden-design.svg",
+      "title": "Custom design",
+      "body": "Every garden is unique — we create landscape plans that reflect your style and enhance your property."
     },
     {
-      "icon": "deep-cleaning.svg",
-      "title": "Trained specialists",
-      "body": "Background-checked teams with at least two years on the job."
+      "icon": "lawn-care.svg",
+      "title": "Year-round care",
+      "body": "Maintenance plans keep your lawn lush and healthy through every season."
     },
     {
-      "icon": "facility-plan.svg",
-      "title": "Flexible scheduling",
-      "body": "One-off visits or recurring plans — reschedule up to 24 hours before."
+      "icon": "outdoor-living.svg",
+      "title": "Outdoor structures",
+      "body": "Patios, pergolas, and hardscaping that extend your living space into the garden."
     },
     {
-      "icon": "office-cleaning.svg",
-      "title": "Satisfaction guarantee",
-      "body": "Not happy with a visit? We come back and make it right, free."
+      "icon": "hero.svg",
+      "title": "Free consultation",
+      "body": "No-obligation site visit and design discussion — the first step to your dream garden."
     }
   ],
   "editorialBlocks": [
     {
-      "image": "deep-cleaning.svg",
+      "image": "garden-design.svg",
       "eyebrow": "Our approach",
-      "heading": "Deep cleaning, done methodically",
-      "body": "We work room by room with a documented checklist, so nothing gets skipped and every visit is consistent — whether it's your first booking or your fiftieth.",
-      "ctaLabel": "See deep cleaning",
-      "ctaHref": "/services/deep-cleaning",
+      "heading": "Design that grows with you",
+      "body": "We work with your property's natural character — soil, light, and lifestyle — to create landscapes that mature beautifully. 3D renderings let you see the vision before a single plant goes in the ground.",
+      "ctaLabel": "See garden design",
+      "ctaHref": "/services/c/garden-design",
       "mediaSide": "left"
     },
     {
-      "image": "office-cleaning.svg",
-      "eyebrow": "For businesses",
-      "heading": "Keep your workplace client-ready",
-      "body": "Quiet after-hours crews, consumables restocking, and a single monthly invoice. Offices, clinics, and studios across the city trust us with their space.",
-      "ctaLabel": "Explore office solutions",
-      "ctaHref": "/services/c/office-solutions",
+      "image": "outdoor-living.svg",
+      "eyebrow": "For your home",
+      "heading": "Extend your living outdoors",
+      "body": "A well-built patio or pergola transforms how you use your garden. From intimate courtyards to entertaining spaces, we design and build structures that last.",
+      "ctaLabel": "Explore hardscaping",
+      "ctaHref": "/services/c/hardscaping",
       "mediaSide": "right"
     }
   ],
   "pressQuotes": [
     {
-      "outlet": "City Living Weekly",
-      "quote": "The most dependable home-services booking we tested this year."
+      "outlet": "Klang Valley Living",
+      "quote": "The most creative landscaping team we worked with — they turned our overgrown yard into a showcase garden."
     },
     {
-      "outlet": "Urban Home Guide",
-      "quote": "Transparent pricing and teams that actually arrive on time."
+      "outlet": "Malaysian Home & Garden",
+      "quote": "Professional, on-budget, and the 3D previews meant no surprises. Highly recommended."
     },
     {
-      "outlet": "Workplace Today",
-      "quote": "A quiet upgrade for any office that cares about first impressions."
+      "outlet": "Property Weekly",
+      "quote": "GreenLeaf's maintenance plan keeps our strata gardens looking immaculate year-round."
     }
   ],
   "testimonials": [
     {
-      "quote": "The team transformed our apartment before we moved in. Every cabinet, every corner — spotless.",
-      "name": "Amelia T.",
+      "quote": "GreenLeaf transformed our backyard from an overgrown mess into a beautiful retreat. The team was professional, creative, and delivered on time.",
+      "name": "Puan Sarah",
       "rating": 5,
-      "productLabel": "Move-In / Move-Out Cleaning"
+      "productLabel": "Full Garden Design"
     },
     {
-      "quote": "Booked a sofa clean on Tuesday, done by Thursday. The fabric looks two years younger.",
-      "name": "Daniel K.",
-      "rating": 4,
-      "productLabel": "Sofa & Upholstery Care"
+      "quote": "The monthly lawn care has made such a difference — neighbours keep asking what changed. Worth every ringgit.",
+      "name": "Encik Razak",
+      "rating": 5,
+      "productLabel": "Monthly Lawn Maintenance"
     },
     {
-      "quote": "Our office plan just works — the crew comes after hours and the place is fresh every morning.",
-      "name": "Priya R.",
+      "quote": "Our new pergola is the spot for every weekend barbecue. The build quality is outstanding.",
+      "name": "Jennifer L.",
       "rating": 5,
-      "productLabel": "Facility Care Plan"
+      "productLabel": "Pergola Construction"
     }
   ],
   "closingBanner": {
     "image": "hero.svg",
-    "headline": "Ready for a fresher space?",
-    "ctaLabel": "Browse our services",
+    "headline": "Ready to transform your garden?",
+    "ctaLabel": "Get a free quote",
     "ctaHref": "/services"
   }
 }

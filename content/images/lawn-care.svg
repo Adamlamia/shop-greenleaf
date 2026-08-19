@@ -1,0 +1,15 @@
+<!-- CUSTOMIZATION SURFACE — GreenLeaf lawn care icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" rx="16" fill="#F5F5F0"/>
+  <rect x="60" y="280" width="280" height="40" rx="8" fill="#4A7C29"/>
+  <path d="M100 280 L100 200 C100 180 120 160 140 160 L260 160 C280 160 300 180 300 200 L300 280" fill="#2D5016"/>
+  <circle cx="130" cy="320" r="24" fill="#1C1917"/>
+  <circle cx="270" cy="320" r="24" fill="#1C1917"/>
+  <circle cx="130" cy="320" r="10" fill="#E7E5E4"/>
+  <circle cx="270" cy="320" r="10" fill="#E7E5E4"/>
+  <rect x="170" y="120" width="60" height="40" rx="4" fill="#D97706"/>
+  <line x1="120" y1="260" x2="140" y2="240" stroke="#4A7C29" stroke-width="4" stroke-linecap="round"/>
+  <line x1="160" y1="260" x2="170" y2="235" stroke="#4A7C29" stroke-width="4" stroke-linecap="round"/>
+  <line x1="230" y1="260" x2="240" y2="235" stroke="#4A7C29" stroke-width="4" stroke-linecap="round"/>
+  <line x1="270" y1="260" x2="280" y2="240" stroke="#4A7C29" stroke-width="4" stroke-linecap="round"/>
+</svg>

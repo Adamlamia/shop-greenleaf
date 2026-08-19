@@ -1,19 +1,19 @@
 {
-  "_comment": "CUSTOMIZATION SURFACE — per-fork content page. Validated against contentPageSchema (src/lib/content). JSON forbids comments, hence this field.",
+  "_comment": "CUSTOMIZATION SURFACE — GreenLeaf Landscaping about page. Validated against contentPageSchema (src/lib/content).",
   "hero": {
-    "title": "About Aurora Services",
-    "subtitle": "A small team with one obsession: leaving every space measurably cleaner than we found it.",
+    "title": "About GreenLeaf Landscaping",
+    "subtitle": "A passionate team of designers and horticulturists dedicated to transforming outdoor spaces across the Klang Valley.",
     "eyebrow": "Our story",
     "image": "hero.svg"
   },
   "sections": [
     {
       "kind": "editorialSplit",
-      "image": "deep-cleaning.svg",
-      "eyebrow": "Since 2020",
-      "heading": "From two mops to a full-service team",
-      "body": "We started with weekend apartment cleans for neighbours. Today our trained crews cover homes, offices, and facilities across the city — same checklists, same care, at any scale.",
-      "ctaLabel": "Browse our services",
+      "image": "garden-design.svg",
+      "eyebrow": "Since 2018",
+      "heading": "From a one-person crew to a full design studio",
+      "body": "We started with weekend garden makeovers for friends and neighbours. Today our team of designers, horticulturists, and builders covers residential and commercial landscapes across the Klang Valley — same craftsmanship, same care, at any scale.",
+      "ctaLabel": "See our services",
       "ctaHref": "/services",
       "mediaSide": "left"
     },
@@ -22,58 +22,58 @@
       "heading": "What we stand for",
       "items": [
         {
-          "icon": "sanitization.svg",
-          "title": "Safe products",
-          "body": "Certified, family-safe agents in every kit — no harsh residue."
+          "icon": "garden-design.svg",
+          "title": "Sustainable design",
+          "body": "Native species, water-wise planting, and organic practices wherever possible."
         },
         {
-          "icon": "deep-cleaning.svg",
-          "title": "Trained crews",
-          "body": "Background-checked specialists with documented method training."
+          "icon": "lawn-care.svg",
+          "title": "Skilled crews",
+          "body": "Experienced landscapers with documented training in horticulture and hardscaping."
         },
         {
-          "icon": "facility-plan.svg",
-          "title": "Honest pricing",
-          "body": "The quote you approve is the invoice you receive. No surprises."
+          "icon": "outdoor-living.svg",
+          "title": "Honest quoting",
+          "body": "The quote you approve is the invoice you receive. No hidden costs, no surprises."
         }
       ]
     },
     {
       "kind": "stepCarousel",
-      "heading": "How a booking works",
+      "heading": "How a project works",
       "steps": [
         {
-          "image": "office-cleaning.svg",
-          "label": "1. Pick a service",
-          "body": "Choose from our catalog and tell us about your space."
+          "image": "garden-design.svg",
+          "label": "1. Free consultation",
+          "body": "We visit your property, discuss your vision, and assess the space."
         },
         {
-          "image": "facility-plan.svg",
-          "label": "2. Schedule a visit",
-          "body": "Pick a slot that suits you — evenings and weekends included."
+          "image": "garden-design.svg",
+          "label": "2. Custom design",
+          "body": "Our designers create a tailored landscape plan with 3D renderings."
         },
         {
-          "image": "move-in-out.svg",
-          "label": "3. We get to work",
-          "body": "A trained crew arrives on time with everything they need."
+          "image": "outdoor-living.svg",
+          "label": "3. Installation",
+          "body": "Our crew brings the design to life with quality materials and attention to detail."
         },
         {
-          "image": "carpet-care.svg",
-          "label": "4. Walk-through",
-          "body": "We review the checklist with you before we call it done."
+          "image": "lawn-care.svg",
+          "label": "4. Ongoing care",
+          "body": "Optional maintenance plans keep your garden thriving season after season."
         }
       ]
     },
     {
       "kind": "quoteBlock",
-      "quote": "We treat every booking like a referral opportunity — because in this business, it is.",
-      "attribution": "The Aurora founding team"
+      "quote": "Every garden we design is a reflection of the people who live in it — our job is to listen first and dig second.",
+      "attribution": "The GreenLeaf founding team"
     },
     {
       "kind": "fullBleedBanner",
       "image": "hero.svg",
-      "headline": "See what we can do for your space",
-      "ctaLabel": "Browse our services",
+      "headline": "Ready to transform your outdoor space?",
+      "ctaLabel": "Get a free quote",
       "ctaHref": "/services"
     }
   ]

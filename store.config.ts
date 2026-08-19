@@ -1,94 +1,68 @@
-// CUSTOMIZATION SURFACE — this file is meant to be edited per fork.
-// store.config.ts is the single source of shop identity (blueprint §4.2).
-// Values below are the blueprint's illustrative sample shop.
-// Secrets (API keys, DB URLs) never go here — they belong in .env.
+// CUSTOMIZATION SURFACE — GreenLeaf Landscaping fork
 import { defineStore } from "@/lib/config/define";
 
 export default defineStore({
-  // Identity
   identity: {
-    name: "Aurora Services",
-    description: "Premium home and office services — showcase and book online.",
+    name: "GreenLeaf Landscaping",
+    description: "Professional garden design, lawn care, and outdoor living spaces.",
     locale: "en-MY",
     currency: "MYR",
   },
 
-  // Theming (design tokens → CSS variables → Tailwind)
   theme: {
-    primary: "#1E40AF",
+    // Earthy palette — greens, browns, warm neutrals
+    primary: "#2D5016",        // deep forest green
     primaryForeground: "#FFFFFF",
-    secondary: "#3B82F6",
-    accent: "#EA580C",
-    background: "#EFF6FF",
-    foreground: "#1E3A8A",
-    muted: "#E9EEF6",
-    border: "#BFDBFE",
+    secondary: "#4A7C29",      // leaf green
+    accent: "#D97706",         // warm amber
+    background: "#F5F5F0",     // warm off-white
+    foreground: "#1C1917",     // near-black
+    muted: "#E7E5E4",          // warm gray
+    border: "#D6D3D1",         // stone
     destructive: "#DC2626",
-    ring: "#1E40AF",
-    radius: "0.5rem",
+    ring: "#2D5016",
+    radius: "0.375rem",
     font: "Inter",
     spacing: "1.5rem",
   },
 
-  // Payments — provider chosen per shop; switching is a config change
   payment: {
     provider: "billplz",
-    // Non-secret Billplz fields (M3). Set collectionId from the Billplz
-    // dashboard (Collections) to enable checkout — until then the Pay Now
-    // UI stays hidden and payment use fails with an actionable error.
-    // collectionId: "your-collection-id",
     sandbox: true,
-    // Secrets (BILLPLZ_API_KEY, BILLPLZ_X_SIGNATURE_KEY) live in .env only.
+    // No collectionId — landscaping quotes are custom-priced, no instant checkout
   },
 
-  // Support — config-gated ChatDaddy embed
   support: {
-    // Enable together with widgetId (non-secret, from the ChatDaddy
-    // dashboard) to activate the chat launcher. Enabling without a widgetId
-    // silently skips the widget — no build error, no render.
     chatdaddy: { enabled: false },
-    // chatdaddy: { enabled: true, widgetId: "your-widget-id" },
   },
 
-  // Feature flags — one codebase, minimal boutique → full store
   features: {
     cart: false,
     reviews: false,
     wishlist: false,
-    inquiryForm: true,
-    payNow: true, // M3 "Pay Now" flow — renders only with complete payment config
+    inquiryForm: true,    // "Request a quote" is the primary CTA
+    payNow: false,        // No instant payment — quotes are custom
   },
 
-  // Showcase presentation — catalog route label, landing composition (M2)
   showcase: {
     catalogRouteLabel: "services",
     featuredCount: 3,
     landingContentFile: "landing.json",
   },
 
-  // Analytics — config-gated tracking script injection
-  // analytics: {
-  //   provider: "ga4",
-  //   trackingId: "G-XXXXXXXXXX",
-  // },
   analytics: {
     provider: null,
   },
 
-  // Template layout slots (M4) — header/footer chrome for the baseline UI.
-  // Every slot is optional: delete a block and the UI section collapses.
   template: {
     header: {
       announcement: {
-        message: "Mid-year special — 10% off first bookings",
+        message: "Spring special — free garden assessment with first booking",
         href: "/services",
       },
-      // No logo asset ships with the sample shop — the header falls back
-      // to the identity.name wordmark. Forks add:
-      // logo: { src: "/api/content-images/logo.svg", alt: "Shop name", width: 160, height: 40 },
       utilityLinks: [
         { label: "About us", href: "/about" },
-        { label: "All services", href: "/services" },
+        { label: "Our services", href: "/services" },
       ],
     },
     footer: {
@@ -96,8 +70,8 @@ export default defineStore({
         {
           title: "Services",
           links: [
-            { label: "Home cleaning", href: "/services/c/home-cleaning" },
-            { label: "Office solutions", href: "/services/c/office-solutions" },
+            { label: "Garden design", href: "/services/c/garden-design" },
+            { label: "Lawn care", href: "/services/c/lawn-care" },
             { label: "All services", href: "/services" },
           ],
         },
@@ -111,22 +85,21 @@ export default defineStore({
         {
           title: "Support",
           links: [
-            { label: "Booking help", href: "/about#how-it-works" },
             { label: "Service areas", href: "/about#coverage" },
+            { label: "Get a quote", href: "/about#contact" },
           ],
         },
       ],
       social: [
-        { network: "Facebook", href: "https://facebook.com/example" },
-        { network: "Instagram", href: "https://instagram.com/example" },
-        { network: "WhatsApp", href: "https://wa.me/60123456789" },
+        { network: "Facebook", href: "https://facebook.com/greenleafexample" },
+        { network: "Instagram", href: "https://instagram.com/greenleafexample" },
       ],
       legalLinks: [
         { label: "Privacy policy", href: "/about#privacy" },
         { label: "Terms of service", href: "/about#terms" },
       ],
-      phone: "+60 3-1234 5678",
-      legalText: "© 2026 Aurora Services. All rights reserved.",
+      phone: "+60 3-9876 5432",
+      legalText: "© 2026 GreenLeaf Landscaping. All rights reserved.",
     },
   },
 });

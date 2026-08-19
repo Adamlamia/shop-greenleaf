@@ -1,7 +1,6 @@
-// CUSTOMIZATION SURFACE — this file is meant to be edited per fork.
+// CUSTOMIZATION SURFACE — GreenLeaf Landscaping fork catalog.
 // Per-shop catalog seeding (blueprint §4.1 / §8: catalog lives in the DB;
-// the seed is the fork's catalog entry point). Replace the data below with
-// your shop's categories and products/services.
+// the seed is the fork's catalog entry point).
 //
 // Conventions:
 //   • Idempotent — upserts keyed on slug, safe to re-run anytime.
@@ -23,12 +22,13 @@ import { productSlugSchema } from "../src/lib/catalog/slugs";
 const prisma = new PrismaClient();
 
 /* ------------------------------------------------------------------ */
-/* Sample shop: "Aurora Services" — cleaning services showcase          */
+/* GreenLeaf Landscaping — landscaping & garden design services        */
 /* ------------------------------------------------------------------ */
 
 const categories = [
-  { name: "Home Cleaning", slug: "home-cleaning" },
-  { name: "Office Solutions", slug: "office-solutions" },
+  { name: "Garden Design", slug: "garden-design" },
+  { name: "Lawn Care", slug: "lawn-care" },
+  { name: "Hardscaping", slug: "hardscaping" },
 ] satisfies Prisma.CategoryCreateInput[];
 
 /** Product rows reference their category by slug; resolved to ids below. */
@@ -37,75 +37,103 @@ type SeedProduct = Omit<Prisma.ProductCreateInput, "category"> & {
 };
 
 const products: SeedProduct[] = [
+  // ── Garden Design ──────────────────────────────────────────────
   {
-    name: "Deep Cleaning",
-    slug: "deep-cleaning",
+    name: "Full Garden Design",
+    slug: "full-garden-design",
     description:
-      "A top-to-bottom reset for your home: kitchens degreased, bathrooms descaled, floors machine-scrubbed and every surface hand-wiped. Ideal before festive seasons or after renovations.",
-    priceMinor: 28000, // RM 280.00
-    images: ["deep-cleaning.svg"],
-    categorySlug: "home-cleaning",
+      "Complete landscape design with 3D renderings, plant selection, and installation plan. Includes one revision cycle and on-site supervision during planting.",
+    priceMinor: 350000, // RM 3,500.00
+    images: ["garden-design.svg"],
+    categorySlug: "garden-design",
+    showcaseOnly: true, // quoted per project
     published: true,
   },
   {
-    name: "Move-In / Move-Out Cleaning",
-    slug: "move-in-out",
+    name: "Garden Consultation",
+    slug: "garden-consultation",
     description:
-      "Empty-unit detailing that gets deposits back and new homes ready: cabinets inside-out, fixtures polished, walls spot-cleaned and floors finished.",
-    priceMinor: 45000, // RM 450.00
-    images: ["move-in-out.svg"],
-    categorySlug: "home-cleaning",
+      "On-site assessment and design recommendations. Perfect for DIY gardeners who need professional guidance on layout, soil, and plant selection.",
+    priceMinor: 25000, // RM 250.00
+    images: ["garden-design.svg"],
+    categorySlug: "garden-design",
     published: true,
   },
   {
-    name: "Sofa & Upholstery Care",
-    slug: "sofa-upholstery",
+    name: "Planting Plan",
+    slug: "planting-plan",
     description:
-      "Hot-water extraction for sofas, mattresses and dining chairs. Removes dust mites, stains and odours — fabric-safe solutions, dry within hours.",
+      "Seasonal planting design with species selection, layout, and care instructions. Tailored to your climate zone and light conditions.",
     priceMinor: 18000, // RM 180.00
-    images: ["sofa-upholstery.svg"],
-    categorySlug: "home-cleaning",
+    images: ["garden-design.svg"],
+    categorySlug: "garden-design",
+    showcaseOnly: true,
+    published: true,
+  },
+  // ── Lawn Care ──────────────────────────────────────────────────
+  {
+    name: "Monthly Lawn Maintenance",
+    slug: "monthly-lawn-maintenance",
+    description:
+      "Weekly mowing, edging, and blowing. Includes seasonal fertilization schedule and weed spot-treatment. Minimum 3-month plan.",
+    priceMinor: 35000, // RM 350.00/month
+    images: ["lawn-care.svg"],
+    categorySlug: "lawn-care",
     published: true,
   },
   {
-    name: "Carpet Shampoo & Care",
-    slug: "carpet-care",
+    name: "Lawn Restoration",
+    slug: "lawn-restoration",
     description:
-      "Deep shampoo and extraction for rugs and wall-to-wall carpet. Restores pile, lifts embedded dirt and leaves a neutral, fresh finish.",
-    priceMinor: 22000, // RM 220.00
-    images: ["carpet-care.svg"],
-    categorySlug: "home-cleaning",
+      "Overseeding, core aeration, top-dressing, and treatment for damaged or thin lawns. Full assessment and 6-week follow-up included.",
+    priceMinor: 120000, // RM 1,200.00
+    images: ["lawn-care.svg"],
+    categorySlug: "lawn-care",
+    showcaseOnly: true,
     published: true,
   },
   {
-    name: "Office Cleaning",
-    slug: "office-cleaning",
+    name: "Weed Treatment",
+    slug: "weed-treatment",
     description:
-      "Recurring workspace upkeep: desks, pantries, meeting rooms and washrooms serviced on your schedule, before or after business hours.",
-    priceMinor: 35000, // RM 350.00 per visit
-    images: ["office-cleaning.svg"],
-    categorySlug: "office-solutions",
+      "Targeted weed control application for lawns and garden beds. Safe for pets and children once dry. Results visible within 2 weeks.",
+    priceMinor: 18000, // RM 180.00
+    images: ["lawn-care.svg"],
+    categorySlug: "lawn-care",
+    published: true,
+  },
+  // ── Hardscaping ────────────────────────────────────────────────
+  {
+    name: "Patio Installation",
+    slug: "patio-installation",
+    description:
+      "Custom patio design and construction. Choice of natural stone, concrete paver, or brick finish. Includes drainage planning and base preparation.",
+    priceMinor: 850000, // RM 8,500.00 starting
+    images: ["outdoor-living.svg"],
+    categorySlug: "hardscaping",
+    showcaseOnly: true, // quoted per project
     published: true,
   },
   {
-    name: "Disinfection & Sanitization",
-    slug: "sanitization",
+    name: "Walkway & Pathways",
+    slug: "walkway-pathways",
     description:
-      "Certified misting and touch-point disinfection for offices and retail spaces, with completion report for your compliance records.",
-    priceMinor: 30000, // RM 300.00
-    images: ["sanitization.svg"],
-    categorySlug: "office-solutions",
+      "Garden paths and walkways that connect your outdoor spaces. Stepping stone, gravel, or paved options with edging and lighting add-ons.",
+    priceMinor: 350000, // RM 3,500.00 starting
+    images: ["outdoor-living.svg"],
+    categorySlug: "hardscaping",
+    showcaseOnly: true,
     published: true,
   },
   {
-    name: "Custom Facility Plan",
-    slug: "facility-plan",
+    name: "Pergola Construction",
+    slug: "pergola-construction",
     description:
-      "Tailored maintenance programme for larger facilities — site walkthrough, scope proposal and dedicated crew scheduling. Quoted per site.",
-    priceMinor: 0, // price hidden — quoted per site
-    images: ["facility-plan.svg"],
-    categorySlug: "office-solutions",
-    showcaseOnly: true, // renders "Price on request"
+      "Custom pergola design and build. Treated wood or low-maintenance vinyl options. Designed to complement your home's architecture.",
+    priceMinor: 1200000, // RM 12,000.00 starting
+    images: ["outdoor-living.svg"],
+    categorySlug: "hardscaping",
+    showcaseOnly: true,
     published: true,
   },
 ];
@@ -148,7 +176,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `Seeded ${categories.length} categories and ${products.length} products (idempotent upserts).`,
+    `Seeded ${categories.length} categories and ${products.length} products for GreenLeaf Landscaping (idempotent upserts).`,
   );
 }
 

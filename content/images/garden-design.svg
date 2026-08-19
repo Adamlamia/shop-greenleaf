@@ -1,0 +1,11 @@
+<!-- CUSTOMIZATION SURFACE — GreenLeaf garden design icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" rx="16" fill="#F5F5F0"/>
+  <path d="M200 80 C120 80 80 160 80 220 C80 300 140 340 200 340 C260 340 320 300 320 220 C320 160 280 80 200 80Z" fill="#4A7C29" opacity="0.2"/>
+  <path d="M200 100 C140 100 110 160 110 210 C110 280 155 310 200 310 C245 310 290 280 290 210 C290 160 260 100 200 100Z" fill="#2D5016"/>
+  <line x1="200" y1="200" x2="200" y2="350" stroke="#795548" stroke-width="8" stroke-linecap="round"/>
+  <path d="M200 200 C170 180 150 150 160 120" stroke="#4A7C29" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M200 230 C230 210 250 180 240 150" stroke="#4A7C29" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="160" cy="120" r="12" fill="#D97706"/>
+  <circle cx="240" cy="150" r="10" fill="#D97706"/>
+</svg>

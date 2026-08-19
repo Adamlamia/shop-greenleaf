@@ -1,2 +1,15 @@
-<!-- CUSTOMIZATION SURFACE — sample placeholder image; forks replace freely. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800"><rect width="1600" height="800" fill="#e5e7eb"/><circle cx="400" cy="300" r="180" fill="#d1d5db"/><rect x="700" y="450" width="600" height="40" rx="20" fill="#d1d5db"/><rect x="700" y="520" width="440" height="40" rx="20" fill="#d1d5db"/><text x="800" y="280" font-family="sans-serif" font-size="48" fill="#6b7280" text-anchor="middle">Hero image</text></svg>
+<!-- CUSTOMIZATION SURFACE — GreenLeaf Landscaping hero placeholder. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
+  <rect width="1600" height="800" fill="#E8F5E9"/>
+  <ellipse cx="400" cy="600" rx="350" ry="120" fill="#4A7C29"/>
+  <ellipse cx="900" cy="580" rx="280" ry="100" fill="#2D5016"/>
+  <ellipse cx="1300" cy="620" rx="200" ry="80" fill="#4A7C29"/>
+  <circle cx="350" cy="350" r="120" fill="#2D5016"/>
+  <rect x="340" y="350" width="20" height="250" fill="#795548"/>
+  <circle cx="500" cy="300" r="90" fill="#4A7C29"/>
+  <rect x="492" y="300" width="16" height="300" fill="#795548"/>
+  <circle cx="1200" cy="380" r="100" fill="#2D5016"/>
+  <rect x="1192" y="380" width="16" height="220" fill="#795548"/>
+  <circle cx="800" cy="200" r="80" fill="#D97706" opacity="0.9"/>
+  <text x="800" y="720" font-family="sans-serif" font-size="48" fill="#2D5016" text-anchor="middle">GreenLeaf Landscaping</text>
+</svg>
